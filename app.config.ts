@@ -24,6 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       foregroundImage: './assets/images/android-quizpatente.png',
       backgroundColor: '#f5a4cc',
     },
+    permissions: ['RECORD_AUDIO'],
   },
   web: {
     bundler: 'metro',
@@ -47,6 +48,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         imageWidth: 200,
         resizeMode: 'contain',
         backgroundColor: '#f5a4cc',
+      },
+    ],
+    [
+      '@edkimmel/expo-audio-stream',
+      {
+        microphonePermission:
+          'Consenti a Quiz Patente 2026 di usare il microfono per la chat vocale con l’AI.',
       },
     ],
   ],
