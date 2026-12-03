@@ -18,6 +18,40 @@ export async function fetchQuizBatchesByCategory(categoryId: string) {
   }));
 }
 
+/**
+ * Modules of a category with the number of questions grouped by their correct
+ * answer. Used by study mode, where progress badges are not relevant.
+ */
+export async function fetchQuizBatchesWithQuestionCounts(categoryId: string) {
+  const { data, error } = await supabase
+    .from('quiz_batches')
+    .select(`
+      *,
+      quiz_batch_questions (
+        questions!inner (
+          is_correct
+        )
+      )
+    `)
+    .eq('category_id', categoryId)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+
+  return sortQuizBatches(data || []).map((batch, index) => {
+    const questions = batch.quiz_batch_questions || [];
+    const trueCount = questions.filter((item: any) => item.questions?.is_correct).length;
+
+    return {
+      ...batch,
+      quiz_batch_questions: undefined, // pulizia: non serve nel componente
+      trueCount,
+      falseCount: questions.length - trueCount,
+      moduleIndex: index + 1,
+    };
+  });
+}
+
 export async function fetchQuizBatchesWithProgress(categoryId: string, userId: string) {
   const { data, error } = await supabase
     .from('quiz_batches')

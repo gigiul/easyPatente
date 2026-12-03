@@ -97,6 +97,6 @@ Il voto esposto nel profilo, nella schermata statistiche, nelle componenti dell�
 
 Base: branch `development`, commit `5d62268`. Applicare prima la migrazione `20261101143448_finalize_local_quiz_attempts.sql`, dopo quella delle statistiche `20261031161918_learning_statistics.sql`, quindi aggiornare il client. Non riapplicare la migrazione precedente se già presente. Nessuna nuova Edge Function o dipendenza applicativa.
 
-Environment status (local checkout, 6 Nov 2026): `20261031161918_learning_statistics.sql` is applied to DEV; `20261101143448_finalize_local_quiz_attempts.sql` is present in the repository but has **not** been applied to DEV yet. Apply it before pointing the updated client at DEV.
+Stato verificato il 3 dicembre 2026: `20261031161918_learning_statistics.sql` e `20261101143448_finalize_local_quiz_attempts.sql` sono applicate sia in Dev sia in Prod.
 
 Verifiche del refactor: TypeScript, lint (zero errori; sette warning in file estranei al diff), test React e database PGlite passati. Coperti assenza di RPC intermedie, prime risposte, ripresa locale, isolamento account, risposta HTTP persa, retry idempotente, conflitti, scadenza e compatibilità delle RPC precedenti. Da eseguire sul proprio ambiente: catena completa migrazioni Supabase e QA su dispositivi reali.

@@ -208,6 +208,24 @@ export default function UserScreen() {
 
         {statisticsEnabled && <LearningSummary />}
 
+        <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>
+          {t('user.sections.study')}
+        </ThemedText>
+        <View style={[styles.card, { backgroundColor: cardBackgroundColor, borderColor }]}>
+          {renderSettingRow(
+            'checkmark-circle-outline',
+            t('study.true'),
+            undefined,
+            () => router.push({ pathname: '/study' as any, params: { answerFilter: 'true' } })
+          )}
+          {renderSettingRow(
+            'close-circle-outline',
+            t('study.false'),
+            undefined,
+            () => router.push({ pathname: '/study' as any, params: { answerFilter: 'false' } })
+          )}
+        </View>
+
         {/* LINGUA - CORE FEATURE */}
         <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>
           {t('user.sections.language')}

@@ -1,4 +1,22 @@
 {
+  "study": {
+    "title": "Studio",
+    "subtitle": "Rivedi tutte le domande divise tra risposte vere e false, per categoria e modulo.",
+    "true": "Domande vere",
+    "false": "Domande false",
+    "trueShort": "Vere",
+    "falseShort": "False",
+    "correctAnswer": "Risposta corretta: {{answer}}",
+    "questionCount": "{{count}} domande",
+    "trueCount": "{{count}} vere",
+    "falseCount": "{{count}} false",
+    "emptyCategory": "Nessun modulo disponibile per questa categoria.",
+    "emptyCategories": "Nessuna categoria disponibile.",
+    "emptyTrue": "Nessuna domanda vera in questo modulo.",
+    "emptyFalse": "Nessuna domanda falsa in questo modulo.",
+    "modules": "Moduli",
+    "locked": "Categoria Premium"
+  },
   "quiz": {
     "title": "Quiz per categoria",
     "subtitle": "Metti alla prova le tue conoscenze con quiz interattivi con la migliore traduzione nella tua lingua",
@@ -69,6 +87,7 @@
     "subtitle": "Personalizza la tua esperienza",
     "sections": {
       "language": "Impostazioni lingua",
+      "study": "Studio",
       "account": "Informazioni account",
       "support": "Supporto e feedback",
       "legal": "Legale e informazioni"

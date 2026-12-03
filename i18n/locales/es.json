@@ -1,4 +1,22 @@
 {
+  "study": {
+    "title": "Estudio",
+    "subtitle": "Repasa todas las preguntas separadas entre respuestas verdaderas y falsas, por categoría y módulo.",
+    "true": "Preguntas verdaderas",
+    "false": "Preguntas falsas",
+    "trueShort": "Verdaderas",
+    "falseShort": "Falsas",
+    "correctAnswer": "Respuesta correcta: {{answer}}",
+    "questionCount": "{{count}} preguntas",
+    "trueCount": "{{count}} verdaderas",
+    "falseCount": "{{count}} falsas",
+    "emptyCategory": "No hay módulos disponibles para esta categoría.",
+    "emptyCategories": "No hay categorías disponibles.",
+    "emptyTrue": "No hay preguntas verdaderas en este módulo.",
+    "emptyFalse": "No hay preguntas falsas en este módulo.",
+    "modules": "Módulos",
+    "locked": "Categoría Premium"
+  },
   "quiz": {
     "title": "Quiz por categoría",
     "subtitle": "Pon a prueba tus conocimientos con quizzes interactivos con la mejor traducción en tu idioma",
@@ -69,6 +87,7 @@
     "subtitle": "Personaliza tu experiencia",
     "sections": {
       "language": "Configuración de idioma",
+      "study": "Estudio",
       "account": "Información de la cuenta",
       "support": "Soporte y comentarios",
       "legal": "Legal y acerca de"

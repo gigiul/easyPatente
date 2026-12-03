@@ -41,6 +41,7 @@ La repository segue un'architettura modulare chiara e basata sui concetti tipici
   Schermata profilo utente, riprogettata con una UI a card per una gestione "premium" delle preferenze.
   - **Impostazioni Lingua (Fulcro)**: Permette di modificare la **Lingua Primaria** (interfaccia e quiz) e una **Lingua Secondaria** opzionale (testo parallelo).
   - **Account**: Include badge per il piano (Premium/Free) e dati del profilo.
+  - **Studio**: Sotto il riepilogo delle statistiche, due voci aprono l'elenco delle domande con risposta corretta **Vera** o **Falsa** (`/study`).
   - **Legale & Info**: Navigazione in-app verso **Privacy Policy** (`/privacy`), **Termini di Servizio** (`/terms`) e indicazione della versione dell'app (`v1.0.0`).
   - **Azioni di Sicurezza**: Gestisce Logout ed **Eliminazione Account** (tramite RPC `delete_user_account`).
 - **`app/(tabs)/exam.tsx` (Exam Screen)**: 
@@ -120,6 +121,11 @@ una distribuzione aggiornata del client per correggere le app già online.
 - **`metro.config.js`**: `unstable_enablePackageExports:false` + `babel.config.js` `babel-plugin-transform-import-meta` fix `zustand@5` `import.meta` su web.
 - **`package.json`**: `web:export:dev` (`dotenv-cli -e .env`) e `web:export:prod` (`-e .env.production`) con `--clear && npx serve dist`.
 
+### 8. Studio (domande vere/false)
+- **`app/study.tsx`**: Elenco categorie per la modalità studio, con selettore **Vere/False**; le categorie Premium restano bloccate per gli utenti free. Il tap apre `/quizBatch` con `mode=study` e `answerFilter`.
+- **`app/quizBatch.tsx` (riuso in modalità studio)**: Con `mode=study` il modulo non carica il progresso ma i conteggi delle domande per risposta corretta (`fetchQuizBatchesWithQuestionCounts`); le card mostrano quante domande vere o false contiene il modulo e i moduli senza domande del tipo scelto sono disabilitati.
+- **`app/studyModule.tsx`**: Elenco read-only delle domande del modulo filtrate per risposta corretta. Riusa `useQuizQuestions`, `useSignedQuizImages`, `QuestionCard` (testo/immagini/traduzione secondaria/TTS) e mostra la risposta corretta e la spiegazione già in cache, senza modificare lo stato del quiz.
+- **Componenti**: `components/study/StudyFilterToggle.tsx` (selettore condiviso) e `components/study/StudyQuestionItem.tsx`.
 ----
 
 ## 🧠 Flusso Dati (Data Flow & State Management)
