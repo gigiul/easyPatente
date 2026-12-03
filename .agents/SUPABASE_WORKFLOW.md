@@ -2,6 +2,17 @@
 
 > DEV is source of truth. Never edit schema via SQL Editor. All schema changes must go through versioned migrations in `supabase/migrations/`.
 
+## Content releases (2026-12-03)
+
+Follow [doc/CONTENT_RELEASES.md](../doc/CONTENT_RELEASES.md) for selective content,
+RAG, image and Edge releases. Preserve users, runtime statistics and generated
+exam batches. The v4 content, images and Edge bundles are verified on both projects;
+the same 17 migration versions are applied. The user accepted pgvector DEV 0.8.0 /
+PROD 0.8.2. Its unapplied migration is archived under `doc/archived-migrations/`;
+only the storage cleanup was applied. Do not start a platform upgrade implicitly.
+Explicit extension versions may be ignored by Supabase: verify the actual
+installed version inside the migration transaction.
+
 ## Projects
 - **DEV** `mvkxafzywzuohnbqjqmo` (West EU, Ireland) — `easypatente`
 - **PROD** `pydwxyxvnkytelbapbsk` (Central EU, Frankfurt) — `easyPatenteProd`
@@ -13,25 +24,31 @@
 - Verified: `supabase db diff --linked` → `No schema changes found` and `supabase migration list --linked` → `20260301000000` Local|Remote aligned.
 - `supabase/config.toml` regenerated via `supabase init --force` (CLI 2.109.1 → min 2.116.0). Do not manually add `organization_id` or old `[auth]`/`[storage]` keys.
 
-## Git Branching (Solo Dev)
-- Keep only `main` + short-lived `feat/*` branches. No long-lived `dev` branch — migrations are timestamp-linear; two long branches cause version conflicts.
-- `main` is source of truth for both DEV and PROD (same `supabase/migrations/`). Feature → merge to `main` → push to DEV. Tag release → push same migrations to PROD.
-- Create `dev` only if you need staging isolation (e.g., PROD hotfix while `main` has unreleased migrations) — overhead for solo work.
+## Git branching e repository
+
+Vedere [REPOSITORY_WORKFLOW.md](../doc/REPOSITORY_WORKFLOW.md).
+- Solo easyPatente mantiene `development` (integrazione/anteprima) e `main` (produzione del client).
+- I branch brevi dell'app partono da `development` e vi rientrano dopo i controlli; il rilascio usa una PR `development` → `main`.
+- quizConverter ed easyPatenteRagPipeline usano `main` e branch di lavoro brevi; i loro `development` temporanei vengono eliminati dopo il merge.
+- I branch dei tre repository sono indipendenti. I target Supabase si selezionano esplicitamente; il merge Git non promuove automaticamente i dati.
+- Le migrazioni rimangono uniche e lineari in easyPatente/supabase/migrations, testate in Dev prima della promozione Prod.
 
 ## Daily Development (requires Docker / Rancher Desktop)
 ```bash
-git checkout -b feat/add_xxx              # from main
+git checkout development
+git checkout -b feat/add_xxx              # from development
 supabase link --project-ref mvkxafzywzuohnbqjqmo  # ensure DEV
 supabase start                                     # local Postgres on 54322
 supabase migration new add_xxx                     # creates supabase/migrations/<ts>_add_xxx.sql
 # edit SQL file
 supabase db reset                                  # applies all migrations + seed locally; test app with http://127.0.0.1:54321
 git add supabase/migrations/... && git commit
-git checkout main && git merge feat/add_xxx && git push
-supabase db push --linked                          # push to DEV (on main)
+git checkout development && git merge feat/add_xxx && git push origin development
+supabase db push --linked                          # push to DEV after verifying the explicit linked ref
 supabase db diff --linked                          # must be "No changes" after push
 supabase stop                                      # free ports
-# release to PROD: git tag v1.1 && git push --tags
+# release client: review PR development -> main and verify Vercel deployment
+# release DB: promote the tested migrations explicitly to PROD
 # then: supabase link --project-ref pydwxyxvnkytelbapbsk && supabase db push --linked
 ```
 
@@ -68,5 +85,5 @@ supabase link --project-ref mvkxafzywzuohnbqjqmo  # back to DEV
 - [ ] `supabase migration list --linked` shows all locals as Remote applied
 - [ ] `supabase db diff --linked` → No changes
 - [ ] Table Editor shows 15 tables, RLS enabled
-- [ ] `select * from pg_extension where extname='vector'` → 0.8.0
+- [ ] Verify the expected platform extension version (v4 accepted: DEV 0.8.0, PROD 0.8.2)
 - [ ] Test auth trigger: sign up with allowed domain → `profiles` row created

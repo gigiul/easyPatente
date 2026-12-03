@@ -36,24 +36,37 @@ La repository segue un'architettura modulare chiara e basata sui concetti tipici
   - Utilizza le traduzioni dinamiche (**`category_translations`**) per mostrare Titolo e Descrizione di ogni categoria.
   - Mostra una griglia di pulsanti per ogni categoria tematica, configurata per adattarsi dinamicamente ai colori e all'ordine definiti nel database (`sort_order`, `color`).
   - Al tap su una categoria, effettua un `router.push('/quizBatch')` passando l'ID della categoria.
+- **`app/statistics.tsx` (La mia preparazione)**: schermata nello stack, accessibile dal riepilogo `LearningSummary` nel profilo. Sette statistiche, indice v1 spiegabile, categorie e azioni, obiettivo giornaliero e data esame facoltativi. UI sotto flag `learning_statistics`, senza gating Premium. Dettagli: `doc/LEARNING_STATISTICS.md`.
 - **`app/(tabs)/user.tsx` (User Screen)**: 
   Schermata profilo utente, riprogettata con una UI a card per una gestione "premium" delle preferenze.
   - **Impostazioni Lingua (Fulcro)**: Permette di modificare la **Lingua Primaria** (interfaccia e quiz) e una **Lingua Secondaria** opzionale (testo parallelo).
   - **Account**: Include badge per il piano (Premium/Free) e dati del profilo.
+  - **Studio**: Sotto il riepilogo delle statistiche, due voci aprono l'elenco delle domande con risposta corretta **Vera** o **Falsa** (`/study`).
   - **Legale & Info**: Navigazione in-app verso **Privacy Policy** (`/privacy`), **Termini di Servizio** (`/terms`) e indicazione della versione dell'app (`v1.0.0`).
   - **Azioni di Sicurezza**: Gestisce Logout ed **Eliminazione Account** (tramite RPC `delete_user_account`).
 - **`app/(tabs)/exam.tsx` (Exam Screen)**: 
   - Hub dedicato alle simulazioni d'esame.
   - Permette di generare un nuovo esame da 30 domande casuali collegate a un timer di 20 minuti, chiamando la RPC Supabase `generate_exam_batch`.
   - **Revisione Errori**: Include una sezione dinamica che mostra il numero di errori accumulati negli esami precedenti. Un pulsante dedicato permette di avviare un quiz di revisione personalizzato (limitato alle ultime 30 domande per simulare un esame reale) basato sulla tabella `user_mistakes`, utilizzando la RPC `generate_mistakes_review_batch`.
-  - Mostra lo **"Storico Esami"** dell'utente (incluso le sessioni di revisione errori), con logica di ricalcolo del punteggio super ottimizzata interrogando direttamente via RPC (`get_user_exam_history`).
+  - Mostra lo **"Storico Esami"** dell'utente (escluse le sessioni di revisione errori), con logica di ricalcolo del punteggio super ottimizzata interrogando direttamente via RPC (`get_user_exam_history`).
   - **Interfaccia Dinamica**: Include una sezione informativa collassabile per ottimizzare lo spazio e utilizza skeleton loaders per eliminare i layout shift durante il caricamento dello storico.
   - Carica i titoli dei batch dinamicamente mediante chiavi i18n memorizzate nel database, garantendo una localizzazione perfetta.
 
 ### 3. Selezione Quiz Batch (Blocchi)
+
+Le query dei moduli (`queries/quizBatches.ts`) applicano
+`lib/quizBatchOrder.ts` prima di assegnare
+`moduleIndex`. L'ordine usa il suffisso numerico del titolo (`QB_VEHICLES_1`,
+`_2`, …, `_10`), perché gli import assegnano lo stesso `created_at` a più moduli.
+Le bozze locali vengono caricate dopo l'ordinamento e restano associate al batch ID.
+Il solo `ORDER BY created_at` non garantiva lo stesso ordine nei due database:
+in Prod il modulo 8 della categoria Veicoli era mostrato come modulo 1.
+Correzione locale verificata su tutte le 48 categorie e sui 300 moduli; richiede
+una distribuzione aggiornata del client per correggere le app già online.
+
 - **`app/quizBatch/index.tsx` (Quiz Batch Screen)**:
   - Recupera i blocchi di domande associati alla categoria selezionata (parametro `categoryId`) e allo stato di avanzamento utente (grazie all'hook `useQuizBatches`).
-  - I blocchi (Batch) sono chiamati genericamente **"Moduli"** (es. "Modulo 1", "Modulo 2") e numerati sequenzialmente in base all'ordine di creazione.
+  - I blocchi (Batch) sono chiamati genericamente **"Moduli"** (es. "Modulo 1", "Modulo 2") e numerati secondo il suffisso numerico del titolo del modulo.
   - L'UI elenca i moduli sotto forma di card indicando le metriche dello svolgimento ("Inizia", "In corso 5/30", "Completato").
   - Un tap porta l'utente dentro il quiz effettivo passandogli il `batchId` e il titolo formattato.
 
@@ -62,22 +75,22 @@ La repository segue un'architettura modulare chiara e basata sui concetti tipici
   - È la schermata di _orchestrazione_ del testing: collega gli hook di logica (`useQuizSession`, `useQuizExplanations`, `useSignedQuizImages`, `useQuizQuestions`, `useQuizProgression`) e compone la UI con i sottocomponenti di `components/quiz/`.
   - **Sottocomponenti** (`components/quiz/`): `QuizHeader`, `QuestionCard`, `AnsweredSection`, `AnswerBar`, `QuizBottomNav` (parte di gioco) e `QuizResultsScreen` + `ScorePills` + `ErrorListItem` (schermata risultati, con lista errori memoizzata via `React.memo`).
   - **Hook di logica**:
-    - `useQuizSession`: stato della sessione (indice domanda, risposte, completamento), score/derivati calcolati **in locale** con `useMemo` e persistenza della progressione (delegata a `useQuizPersistence`) con **debounce** (un solo upsert per azione utente, flush all'unmount).
-    - `useQuizPersistence`: scrittura condivisa su `user_quiz_progress` (dedupe del payload identico, debounce, flush su unmount/cambio batch).
+    - `useQuizSession`: session state (question index, answers, completion), local derivations during the session, final result from the server snapshot, and persistence through `useQuizPersistence` (local draft while the quiz is in progress, a single final submit on completion).
+    - `useQuizPersistence`: local draft persistence through `lib/quizDraft` plus the `begin_learning_attempt` / `finalize_learning_attempt` protocol; no per-answer or per-navigation RPC, optimistic revision checks, idempotent retry of the final submit, and no deletion of unsent answers on unmount.
     - `useQuizExplanations`: cache locale delle spiegazioni (primaria/secondaria) con fetch on-demand.
     - `useSignedQuizImages`: risoluzione + prefetch delle signed URL delle immagini (prossime domande e immagini degli errori).
   - **Funzionalità incluse nella schermata**:
     - **Audio/TTS:** Integrazione con `expo-speech` per la lettura del testo tradotto.
     - **Supporto multi-lingua:** Visualizzazione contestuale della traduzione secondaria (se configurata).
     - **Progresso:** Barra a riempimento orizzontale posizionata sotto l'header.
-    - **Azioni Interattive (Vero/Falso):** Una volta fornita la risposta, lo stato viene salvato e persistito in debounce su `user_quiz_progress` (`updateQuizProgression`) e mostra dinamicamente la carta risultato e la _Explanation_ (con lettura sonora/multi-lingua).
+    - **Interactive actions (True/False):** Once answered, the first answer is stored in the local draft (no RPC per answer) and the result card and _Explanation_ are shown immediately (with read-aloud/multi-language playback).
     - **Risultati Finali:** A quiz completato, il punteggio viene calcolato in locale sulle risposte e mostrato con design full-theme compatibile (`useQuizTheme`).
 - **`app/examQuiz.tsx` (Exam Quiz Screen)**:
   - Variante specializzata per la **Simulazione Esame Reale**.
   - Non mostra le spiegazioni né la correttezza della risposta durante lo svolgimento.
   - Integra un Timer rigoroso da 20 minuti con elaborazione di submit automatica allo scadere del tempo.
   - Mostra la schermata dei risultati al termine della simulazione (Superato/Non Superato con soglia max 3 errori) e l'elenco degli errori commessi con confronto tra risposta data e risposta corretta (senza spiegazioni/descrizioni aggiuntive).
-  - Anche questa schermata è un **orchestratore**: collega `useExamSession` (timer con resume da `started_at`, risposta con auto-advance, submit con conferma, score calcolato in locale, persistenza **immediata** via `useQuizPersistence`) e compone la UI con i sottocomponenti di `components/exam/` (`ExamHeader`, `ExamQuestionCard`, `ExamAnswerBar`, `ExamResultsScreen`, quest'ultimo condividendo `ErrorListItem` in variante verde senza spiegazioni).
+  - This screen is also an **orchestrator**: it wires `useExamSession` (timer resumed from `started_at`, answer with auto-advance, submit with confirmation, local derivations and server-side final score, timer recalculated from the absolute deadline, local draft persistence through `useQuizPersistence` and a single final submit) and composes the UI with the `components/exam/` subcomponents (`ExamHeader`, `ExamQuestionCard`, `ExamAnswerBar`, `ExamResultsScreen`, the latter sharing `ErrorListItem` in a green variant without explanations).
 
 ### 5. Chat AI (testuale e vocale)
 - **`app/(tabs)/chat.tsx`**:
@@ -102,10 +115,17 @@ La repository segue un'architettura modulare chiara e basata sui concetti tipici
 - **`hooks/usePreventScreenCapture.ts` / `.web.ts`**: no-op su web (evita `UnavailabilityError` di `expo-screen-capture`).
 - **`lib/alert.ts` / `alert.web.ts`**: `AppAlert.alert` → `Alert.alert` su native, `window.confirm/alert` su web (fix `logout`, `deleteAccount`, `clearChat`, `finishQuiz`).
 - **`lib/storage.ts`**: mirror `AsyncStorage` ↔ `localStorage` su web.
+- **`lib/quizDraft.ts`**: per-user, per-environment and per-batch quiz drafts on AsyncStorage (answers, first answers, timestamps, position, revision); reconciled with `user_quiz_progress.learning_revision`, cleared on account deletion, and never synced across devices.
 - **`lib/supabase.ts`**: priorizza `Constants.expoConfig.extra` su `process.env` per coerenza web/native.
 - **`lib/siteConfig.ts`**: subdomain detection on web (`window.location.hostname`, `EXPO_PUBLIC_SITE` override) → maps host → language rules (primary `it` + optional site secondary) and per-site meta; `null` on apex/mobile → full list. Used by `queries/languages.ts` (upstream filter), `app/_layout.tsx`, `app/(tabs)/user.tsx` and `hooks/useLanguage.ts`. Plan: `doc/plans/SUBDOMAIN_LANGUAGES.md`.
 - **`metro.config.js`**: `unstable_enablePackageExports:false` + `babel.config.js` `babel-plugin-transform-import-meta` fix `zustand@5` `import.meta` su web.
 - **`package.json`**: `web:export:dev` (`dotenv-cli -e .env`) e `web:export:prod` (`-e .env.production`) con `--clear && npx serve dist`.
+
+### 8. Studio (domande vere/false)
+- **`app/study.tsx`**: Elenco categorie per la modalità studio, con selettore **Vere/False**; le categorie Premium restano bloccate per gli utenti free. Il tap apre `/quizBatch` con `mode=study` e `answerFilter`.
+- **`app/quizBatch.tsx` (riuso in modalità studio)**: Con `mode=study` il modulo non carica il progresso ma i conteggi delle domande per risposta corretta (`fetchQuizBatchesWithQuestionCounts`); le card mostrano quante domande vere o false contiene il modulo e i moduli senza domande del tipo scelto sono disabilitati.
+- **`app/studyModule.tsx`**: Elenco read-only delle domande del modulo filtrate per risposta corretta. Riusa `useQuizQuestions`, `useSignedQuizImages`, `QuestionCard` (testo/immagini/traduzione secondaria/TTS) e mostra la risposta corretta e la spiegazione già in cache, senza modificare lo stato del quiz.
+- **Componenti**: `components/study/StudyFilterToggle.tsx` (selettore condiviso) e `components/study/StudyQuestionItem.tsx`.
 ----
 
 ## 🧠 Flusso Dati (Data Flow & State Management)
@@ -152,15 +172,19 @@ Il progetto sfrutta le funzioni PostgreSQL eseguite lato DB (tramite `supabase.r
 
 Moduli condivisi in `supabase/functions/_shared/` (`env`, `cors`, `llm`, `embedding`, `retrieval`,
 `guards`) usati dalle funzioni HTTP; la vocale (`live`) riusa `guards` + `retrieval`. Modello da
-`GEMINI_MODEL` (DEV: `gemini-flash-lite-latest`), re-rank da `GEMINI_RERANK_MODEL`.
-`explain-question` e `chat` sono **deployate su DEV**; `live` è al momento **solo locale**
-(`supabase functions serve`).
+`GEMINI_MODEL` (configurazione remota verificata il 3 dicembre 2026:
+`gemma-4-26b-a4b-it`), re-rank da `GEMINI_RERANK_MODEL`.
+Le tre funzioni aggiornate sono distribuite in Dev e Prod con gli stessi hash
+di bundle, verificati nel rilascio contenuti v4 del 3 dicembre 2026. `chat` ed `explain-question` mantengono `verify_jwt=true`,
+`live` mantiene `verify_jwt=false` e verifica il token nel protocollo WebSocket.
 
 - **`explain-question`** — spiegazione della domanda con retrieval ibrida:
   cache (`question_translations.explanation`) → Path A **sign-pinned** (`image_sign_type` ≠
   `NON_IDENTIFICATO` + categoria segnaletica) oppure Path B **cosine + filtro categoria** + **re-rank LLM**
-  sul testo della domanda → generazione (con immagine) → cache. La risposta espone
+  sul testo della domanda → generazione da manuale e metadati del segnale → cache. La risposta espone
   `retrieval_path`, `identified_sign`, `reranked`, `sections`, `has_image`, `from_cache`.
+  Il bucket immagini è privato: il runtime corrente usa manuale e metadati del segnale;
+  `has_image` indica la presenza del filename e non prova l’invio dei pixel al modello.
 - **`chat`** — assistente conversazionale con rate limit (`has_ai`, `chat_daily_limit`); se il payload contiene
   `question_id` usa la stessa retrieval ibrida e inietta la spiegazione già cache di quella domanda, altrimenti
   parte dalla sola domanda utente. Risposta con `retrieval_path`/`reranked` e `remaining_requests`.
@@ -313,22 +337,63 @@ Si potrebbe aggiungere una tabella con le segnalazioni degli utenti con un limit
 - **Maintenance mode**:
 Implmentare un hook che nel caso venga flaggato a true un parametro nel db visualizzi una schermata di maintenance mode durante la quale non è possibile utilizzare l'app tranne per gli admin ( creare nuova colonna nella tabella profiles per flaggare gli admin )
 
-- **AI Assistant Integrato (RAG)** — 🟡 implementato su **DEV**:
+- **AI Assistant Integrato (RAG)** — implementato e verificato in Dev e Prod nel rilascio v4:
   Due **Supabase Edge Functions** (`explain-question` e `chat`) con **pgvector** (`manual_chunks.embedding vector(768)`)
   + moduli condivisi `_shared/`. Retrieval **ibrida**: per le domande con segnale identificato
   (`questions.image_sign_type` + `sign_to_chunk`) si aggancia alla sezione esatta del manuale, altrimenti
   coseno filtrato per categoria con **re-rank LLM**; le spiegazioni vengono cacheate in
   `question_translations.explanation`. La chat accetta `question_id` per contestualizzarsi alla domanda aperta.
-  Restano da fare: promozione su PROD, evaluation estesa e test sui modelli di produzione (vedi
+  Corpus v4: 568 chunk a 768 dimensioni, 204 associazioni dei segnali; strumenti offline
+  canonici in `easyPatenteRagPipeline`. Restano da fare: evaluation estesa e QA dell'app (vedi
   `doc/EXECUTION_PLAN_RAG_IMAGES.md`).
-- **Chat vocale full-duplex (Gemini Live API)** — 🟡 implementata in locale (deploy DEV pendente):
+- **Chat vocale full-duplex (Gemini Live API)** — funzione e pacchetto aggiornati in Dev e Prod:
   Conversazione vocale in tempo reale (`gemini-3.8-live`) sempre groundata dal RAG tramite tool
   `retrieve_manual_context` (`behavior = BLOCKING`), con proxy Edge Function WS
   (`supabase/functions/live/`), web-first (AudioWorklet PCM16 in `lib/liveAudio.web.ts`), riuso di
   rate limit/history/UI della chat testuale (`store/voice.ts`, `lib/liveVoice.ts`, flag
   `feature_flags.voice` default `false` via migration `20260930100000_add_voice_feature_flag`).
   Piano completo con fasi ed exit criteria: `doc/PLAN_VOICE_CHAT.md`. Restano: test locale completo
-  in browser, deploy DEV e attivazione esplicita del flag.
-- **Statistiche Globali**:
-  Dashboard analitica avanzata per tracciare le performance a lungo termine (progressione apprendimento, argomenti più falliti, percentuale probabilità di passare l'esame reale).
+  in browser e attivazione esplicita del flag.
+- **Statistiche personali** — backend migrato in Dev e Prod; UI nel pacchetto locale, non pubblicata: schermata dal profilo, ledger tentativi privato, indice euristico v1 e suggerimenti per categorie. Non è una probabilità di promozione. Verifiche database riuscite in PGlite e sui dati Prod dentro una transazione annullata prima dell'applicazione; restano QA visivo/native e distribuzione del client. Vedi `doc/LEARNING_STATISTICS.md`.
 
+## Rilascio contenuti v4 del 3 dicembre 2026
+
+Dev è la fonte corrente, dopo il recupero iniziale delle 48 categorie e delle 144
+traduzioni di categoria da Prod. Dati e immagini sono stati promossi: 9.000 domande,
+300 moduli, 18.000 testi IT/ES e 1.022 spiegazioni originali recuperate da OpenCode.
+Le traduzioni bengalesi delle domande e le spiegazioni di prova sono rimosse; i nomi
+bengalesi delle categorie sono conservati. I 17.940 testi v3 sono invariati.
+
+I bucket privati contengono i medesimi 1.432 oggetti. Lo snapshot v4 aveva 1.431
+filename referenziati; la patch successiva su Q_VEHICLES_213 usa la figura
+QB_VEHICLES_img_10.jpg e porta i filename referenziati a 1.430 in entrambi gli ambienti.
+Sono stati conservati il segnaposto Dev e il duplicato non referenziato. Le cache
+embedding delle domande sono state invalidate e i dati generati dai test rimossi.
+Profili, progressi, errori, conversazioni e i 13 batch d'esame per ambiente restano
+indipendenti e preservati. La promozione selettiva esclude anche `learning_private`.
+
+Il rilascio è completato con l’eccezione pgvector accettata dall’utente: 0.8.0
+in Dev e 0.8.2 in Prod. La migrazione dell’estensione è archiviata fuori dalla
+directory operativa; la pulizia della policy Storage è applicata. Le 17 versioni
+di migrazione, il pacchetto Edge e la configurazione effettiva dei provider sono
+allineati. I test Prod per segnale, fallback e cache IT/ES sono riusciti.
+Stato, hash e prove sono nel progetto `quizConverter`,
+dataset `datasets/2026-12-03_text-v4` e backup fuori versione
+`backups/releases/20261203-v4`. Procedura: [CONTENT_RELEASES.md](CONTENT_RELEASES.md).
+
+
+
+## Ledger statistiche (migrazione 20261031161918)
+
+`learning_private.attempts`, `attempt_questions`, `current_attempt`: snapshot privati e isolamento per utente nei wrapper RPC; nessun accesso diretto client. Nuove colonne `profiles.exam_date`, `daily_question_goal`, `timezone` e `user_quiz_progress.learning_revision`. Un trigger acquisisce anche gli upsert legacy, distingue reset e finalizzazione ed evita doppi conteggi errori. RPC pubbliche invoker: open/save learning attempt, get_my_learning_stats, get_my_quiz_progress, set_learning_preferences e generatore ripasso per categoria. Implementazioni privilegiate nello schema privato con identità verificata.
+
+`hooks/useQuizProgression` non idrata il quiz dopo errori di lettura e ignora risposte tardive di altre richieste; `hooks/useLearningStats` gestisce focus, filtri e risposte obsolete senza condividere dati tra account. `queries/learning.ts` e `types/learning.ts` definiscono il contratto, `lib/learning.ts` sceglie un’attività concreta. Le vecchie risposte non possono produrre una prima risposta o una lingua inventata. I tentativi vengono eliminati insieme all’account, mentre i riferimenti storici alle domande non dipendono da cancellazioni del catalogo.
+
+
+### Presentazione statistiche e notifiche di salvataggio
+
+Grades are shown on a 1–10 scale in the profile, statistics and category mastery through `formatLearningGrade`; the SQL formula still uses the 0–100 scale. The `QuizSaveStatus` banner is hidden in every state by explicit user request. Initial read errors show a dedicated message with Retry. The write protocol is no longer unchanged: the client keeps a local draft during the quiz and sends a single `finalize_learning_attempt` at completion (see `doc/LEARNING_STATISTICS.md`).
+
+## Repository e branch
+
+L’app usa development → main; quizConverter ed easyPatenteRagPipeline usano main e branch brevi indipendenti. Dettagli: [REPOSITORY_WORKFLOW.md](REPOSITORY_WORKFLOW.md).

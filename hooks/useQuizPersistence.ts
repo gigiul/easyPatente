@@ -1,110 +1,92 @@
-import { updateQuizProgression } from '@/queries/quizProgression';
-import { useCallback, useEffect, useRef } from 'react';
+import { checkpointQuizDraft, writeQuizDraft } from '@/lib/quizDraft';
+import { finalizeLearningAttempt } from '@/queries/learning';
+import { restartQuizProgression } from '@/queries/quizProgression';
+import type { LocalLearningSession, QuizDraft } from '@/types/learning';
+import type { UserQuizProgress } from '@/types/user_quiz_progress';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 
-/** Coalesce rapid state changes into a single upsert per user action. */
-const PERSIST_DEBOUNCE_MS = 300;
-
-export interface QuizProgressPayload {
-  answers: Record<string, boolean>;
-  current_question: number;
-  completed: boolean;
-}
-
-export const quizPayloadKey = (payload: QuizProgressPayload) => JSON.stringify(payload);
-
-export const buildQuizPayload = (state: {
-  answers: Record<string, boolean>;
-  index: number;
-  completed: boolean;
-}): QuizProgressPayload => ({
-  answers: state.answers,
-  // Position (1-based) of the question to resume at.
-  current_question: state.completed ? state.index : state.index + 1,
-  completed: state.completed,
+export interface QuizProgressPayload { answers: Record<string, boolean>; current_question: number; completed: boolean }
+export const buildQuizPayload = (state: { answers: Record<string, boolean>; index: number; completed: boolean }): QuizProgressPayload => ({
+  answers: state.answers, current_question: state.completed ? state.index : state.index + 1, completed: state.completed,
 });
+interface Options { userId: string; batchId: string; progress?: UserQuizProgress; primaryLanguage?: string; secondaryLanguage?: string | null }
 
-interface UseQuizPersistenceOptions {
-  userId: string;
-  batchId: string;
-}
+/** Checkpoints touch only device storage. Only a sealed final submission reaches the server. */
+export function useQuizPersistence({ userId, batchId, progress, primaryLanguage = 'it', secondaryLanguage = null }: Options) {
+  const [saveState, setSaveState] = useState<'saved' | 'pending' | 'error'>('saved');
+  const [finalized, setFinalized] = useState<{ userId: string; batchId: string; session: LocalLearningSession } | null>(null);
+  const scope = useMemo(() => ({ userId, batchId, draft: null as QuizDraft | null,
+    inFlight: null as Promise<boolean> | null, alive: true, autoRetry: true }), [userId, batchId]);
+  if (!scope.draft && progress?.learning_draft?.user_id === userId && progress.learning_draft.batch_id === batchId) scope.draft = progress.learning_draft;
 
-/**
- * Shared write path for `user_quiz_progress`: dedupes identical payloads,
- * debounces bursts of state changes and flushes on unmount/batch switch.
- */
-export function useQuizPersistence({ userId, batchId }: UseQuizPersistenceOptions) {
-  const lastPersistedKeyRef = useRef<string | null>(null);
-  const pendingRef = useRef<{ payload: QuizProgressPayload; timer: ReturnType<typeof setTimeout> } | null>(null);
-
-  const persist = useCallback(
-    async (payload: QuizProgressPayload) => {
-      if (pendingRef.current) {
-        clearTimeout(pendingRef.current.timer);
-        pendingRef.current = null;
-      }
-      const key = quizPayloadKey(payload);
-      if (key === lastPersistedKeyRef.current) return;
-      lastPersistedKeyRef.current = key;
+  const submit = useCallback((): Promise<boolean> => {
+    if (scope.inFlight) return scope.inFlight;
+    const draft = scope.draft;
+    if (!draft?.pending_submission) return Promise.resolve(!!draft?.session.completed);
+    if (scope.alive) setSaveState('pending');
+    const upload = (async () => {
       try {
-        await updateQuizProgression(
-          userId,
-          batchId,
-          payload.answers,
-          payload.current_question,
-          payload.completed
-        );
+        // The complete immutable payload survives loss of connectivity or a lost HTTP response.
+        await writeQuizDraft(draft);
+        const session = await finalizeLearningAttempt(draft);
+        const confirmed = { ...draft, session, answers: session.answers, pending_submission: false };
+        scope.draft = confirmed;
+        // The server is authoritative after acceptance; an old pending disk receipt is safe to replay.
+        await writeQuizDraft(confirmed).catch(() => console.warn('Could not cache the confirmed quiz result'));
+        if (scope.alive) { setSaveState('saved'); setFinalized({ userId: scope.userId, batchId: scope.batchId, session }); }
+        return true;
       } catch (error) {
-        console.error('Failed to persist quiz progression:', error);
-        lastPersistedKeyRef.current = null;
-      }
-    },
-    [userId, batchId]
-  );
+        // SQL validation/conflict/auth errors need a fresh session, not repeated background requests.
+        scope.autoRetry = !(error as { code?: string }).code;
+        if (scope.alive) setSaveState('error');
+        return false;
+      } finally { scope.inFlight = null; }
+    })();
+    scope.inFlight = upload;
+    return upload;
+  }, [scope]);
 
-  const schedulePersist = useCallback(
-    (payload: QuizProgressPayload) => {
-      if (quizPayloadKey(payload) === lastPersistedKeyRef.current) return;
-      if (pendingRef.current) clearTimeout(pendingRef.current.timer);
-      const timer = setTimeout(() => {
-        pendingRef.current = null;
-        void persist(payload);
-      }, PERSIST_DEBOUNCE_MS);
-      pendingRef.current = { payload, timer };
-    },
-    [persist]
-  );
+  const persist = useCallback(async (payload: QuizProgressPayload): Promise<boolean> => {
+    if (!scope.draft || !userId || !batchId) return false;
+    if (scope.draft.pending_submission) return payload.completed ? submit() : false;
+    if (scope.draft.session.completed) return payload.completed;
+    scope.draft = checkpointQuizDraft(scope.draft, payload.answers, payload.current_question, primaryLanguage, secondaryLanguage);
+    if (payload.completed) scope.draft = { ...scope.draft, pending_submission: true };
+    if (payload.completed) return submit();
+    try { await writeQuizDraft(scope.draft); return true; }
+    catch { if (scope.alive) setSaveState('error'); return false; }
+  }, [scope, userId, batchId, primaryLanguage, secondaryLanguage, submit]);
 
-  /** Remember what the DB already contains (skips the next identical write). */
-  const setPersistedKey = useCallback((payload: QuizProgressPayload | null) => {
-    lastPersistedKeyRef.current = payload ? quizPayloadKey(payload) : null;
-  }, []);
+  const restart = useCallback(async () => {
+    if (!scope.draft || scope.inFlight || scope.draft.pending_submission) return false;
+    try {
+      scope.draft = await restartQuizProgression(scope.draft, primaryLanguage, secondaryLanguage);
+      if (scope.alive) { setFinalized(null); setSaveState('saved'); }
+      return true;
+    } catch { if (scope.alive) setSaveState('error'); return false; }
+  }, [scope, primaryLanguage, secondaryLanguage]);
 
-  const cancelPending = useCallback(() => {
-    if (pendingRef.current) {
-      clearTimeout(pendingRef.current.timer);
-      pendingRef.current = null;
-    }
-  }, []);
-
-  // Flush any pending write when leaving the screen (or switching batch)
+  const hydrated = !!scope.draft;
   useEffect(() => {
+    scope.alive = true;
+    setSaveState('saved');
+    if (!hydrated) return () => { scope.alive = false; };
+    const retry = () => { if (scope.autoRetry && scope.draft?.pending_submission) void submit(); };
+    retry();
+    const timer = setInterval(retry, 30_000);
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') retry(); });
+    if (typeof window !== 'undefined') window.addEventListener('online', retry);
     return () => {
-      const pending = pendingRef.current;
-      if (!pending) return;
-      clearTimeout(pending.timer);
-      pendingRef.current = null;
-      const key = quizPayloadKey(pending.payload);
-      if (key === lastPersistedKeyRef.current) return;
-      lastPersistedKeyRef.current = key;
-      updateQuizProgression(
-        userId,
-        batchId,
-        pending.payload.answers,
-        pending.payload.current_question,
-        pending.payload.completed
-      ).catch(() => {});
+      scope.alive = false; clearInterval(timer); subscription.remove();
+      if (typeof window !== 'undefined') window.removeEventListener('online', retry);
     };
-  }, [userId, batchId]);
+  }, [scope, hydrated, submit]);
 
-  return { persist, schedulePersist, setPersistedKey, cancelPending };
+  const savedResult = useCallback(() => scope.draft?.session, [scope]);
+  const savedAnswers = useCallback(() => scope.draft?.session.answers, [scope]);
+  const isSubmitting = useCallback(() => !!scope.draft?.pending_submission || !!scope.inFlight, [scope]);
+  const finalizedSession = finalized?.userId === userId && finalized.batchId === batchId && finalized.session.attempt_id === scope.draft?.session.attempt_id
+    ? finalized.session : null;
+  return { savedResult, savedAnswers, persist, restart, saveState, retry: submit, finalizedSession, isSubmitting };
 }

@@ -2,6 +2,8 @@ import { ExamAnswerBar } from '@/components/exam/ExamAnswerBar';
 import { ExamHeader } from '@/components/exam/ExamHeader';
 import { ExamQuestionCard } from '@/components/exam/ExamQuestionCard';
 import { ExamResultsScreen } from '@/components/exam/ExamResultsScreen';
+import { ThemedButton } from '@/components/ThemedButton';
+import { QuizSaveStatus } from '@/components/quiz/QuizSaveStatus';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { useAuth } from '@/hooks/useAuth';
@@ -31,12 +33,12 @@ export default function ExamQuizScreen() {
   const router = useRouter();
   const { session } = useAuth();
   const userId = session?.user?.id || '';
-
-  const { progress, loading: progressLoading, loadedBatchId } = useQuizProgression(
-    userId,
-    String(batchId)
-  );
   const { secondaryLanguage } = useLanguage();
+
+  const { progress, loading: progressLoading, error: progressError, refresh: refreshProgression, loadedBatchId } = useQuizProgression(
+    userId,
+    String(batchId), isForcedItalian ? 'it' : i18n.language, isForcedItalian ? null : secondaryLanguage
+  );
   const { questions, ready: questionsReady } = useQuizQuestions(
     String(batchId),
     isForcedItalian ? 'it' : i18n.language,
@@ -53,6 +55,8 @@ export default function ExamQuizScreen() {
     progress,
     progressLoading,
     loadedBatchId,
+    primaryLanguage: isForcedItalian ? 'it' : i18n.language,
+    secondaryLanguage: isForcedItalian ? null : secondaryLanguage,
   });
 
   const question = exam.currentQuestion;
@@ -104,6 +108,8 @@ export default function ExamQuizScreen() {
     };
   }, []);
 
+  if (progressError) return <ThemedView style={styles.container}><ThemedText>{t('statistics.error')}</ThemedText><ThemedButton title={t('statistics.retry')} onPress={refreshProgression} /></ThemedView>;
+
   if (progressLoading || questions.length === 0) {
     return (
       <ThemedView style={styles.container}>
@@ -132,6 +138,7 @@ export default function ExamQuizScreen() {
 
   return (
     <ThemedView style={[styles.container, { backgroundColor: colors.backgroundColor }]}>
+      <QuizSaveStatus state={exam.saveState} onRetry={exam.retry} />
       {/* ── Header with Timer ── */}
       <ExamHeader
         current={exam.currentQuestionIndex + 1}

@@ -3,6 +3,7 @@ import { ThemedView } from '@/components/ThemedView';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuizBatches } from '@/hooks/useQuizBatches';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import type { QuizBatch } from '@/types/quiz_batches';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback } from 'react';
@@ -11,11 +12,17 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 
 export default function QuizBatchScreen() {
   const { t } = useTranslation();
-  const { categoryId, categoryName } = useLocalSearchParams();
+  const { categoryId, categoryName, mode, answerFilter } = useLocalSearchParams();
   const router = useRouter();
   const { session } = useAuth();
   const userId = session?.user?.id || '';
-  const { batches, loading, refresh } = useQuizBatches(String(categoryId), userId);
+  const studyMode = mode === 'study';
+  const onlyTrue = String(answerFilter) !== 'false';
+  const { batches, loading, refresh } = useQuizBatches(
+    String(categoryId),
+    studyMode ? undefined : userId,
+    studyMode ? 'study' : 'quiz'
+  );
 
   // Re-fetch every time the screen comes into focus (e.g. returning from quiz)
   useFocusEffect(
@@ -29,9 +36,22 @@ export default function QuizBatchScreen() {
   const iconColor = useThemeColor({ light: '#6B7280', dark: '#9CA3AF' }, 'text');
   const badgeBorderColor = useThemeColor({ light: '#D1D5DB', dark: '#4B5563' }, 'icon');
 
-  const handleBatchPress = (batchId: string, moduleIndex: number) => {
-    const batchTitle = t('quiz.moduleName', { number: moduleIndex });
-    router.push({ pathname: '/quiz', params: { batchId, batchTitle } });
+  const handleBatchPress = (batch: QuizBatch) => {
+    const batchTitle = t('quiz.moduleName', { number: batch.moduleIndex });
+
+    if (studyMode) {
+      router.push({
+        pathname: '/studyModule' as any,
+        params: {
+          batchId: batch.id,
+          batchTitle,
+          answerFilter: onlyTrue ? 'true' : 'false',
+        },
+      });
+      return;
+    }
+
+    router.push({ pathname: '/quiz', params: { batchId: batch.id, batchTitle } });
   };
 
   return (
@@ -40,35 +60,65 @@ export default function QuizBatchScreen() {
         <Pressable onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color="#2563EB" />
         </Pressable>
-        <ThemedText type="title" style={styles.headerTitle}>{categoryName || t('quiz.chooseQuiz')}</ThemedText>
+        <View style={styles.headerTitleContainer}>
+          <ThemedText type="title" numberOfLines={1}>
+            {categoryName || t('quiz.chooseQuiz')}
+          </ThemedText>
+          {studyMode ? (
+            <ThemedText style={[styles.headerSubtitle, { color: iconColor }]}>
+              {onlyTrue ? t('study.true') : t('study.false')}
+            </ThemedText>
+          ) : null}
+        </View>
       </View>
       <ScrollView contentContainerStyle={styles.scrollViewContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <ActivityIndicator size="large" color="#2563EB" style={styles.loader} />
         ) : !batches.length ? (
           <ThemedText style={styles.emptyState}>
-            {t('quiz.comingSoon', 'Nessun quiz disponibile per questa categoria.')}
+            {studyMode
+              ? t('study.emptyCategory')
+              : t('quiz.comingSoon', 'Nessun quiz disponibile per questa categoria.')}
           </ThemedText>
         ) : (
-          batches.map((batch) => (
+          batches.map((batch) => {
+            const studyCount = onlyTrue ? batch.trueCount ?? 0 : batch.falseCount ?? 0;
+            const disabled = studyMode && studyCount === 0;
+
+            return (
             <Pressable
               key={batch.id}
+              disabled={disabled}
               style={({ pressed }) => [
                 styles.batchCard,
                 {
                   backgroundColor: cardBackgroundColor,
                   borderColor: borderColor,
                 },
-                pressed && styles.cardPressed,
+                disabled && styles.batchCardDisabled,
+                pressed && !disabled && styles.cardPressed,
               ]}
-              onPress={() => handleBatchPress(batch.id, batch.moduleIndex)}
+              onPress={() => handleBatchPress(batch)}
             >
               <ThemedText style={styles.batchTitle} type="defaultSemiBold" numberOfLines={1}>
                 {t('quiz.moduleName', { number: batch.moduleIndex })}
               </ThemedText>
               
               <View style={styles.rightContainer}>
-                {batch.isCompleted ? (
+                {studyMode ? (
+                  <View style={[styles.statusBadge, onlyTrue ? styles.passedBadge : styles.failedBadge]}>
+                    <Ionicons
+                      name={onlyTrue ? 'checkmark-circle' : 'close-circle'}
+                      size={14}
+                      color="#FFFFFF"
+                    />
+                    <ThemedText style={[styles.statusText, styles.badgeTextWhite]}>
+                      {onlyTrue
+                        ? t('study.trueCount', { count: studyCount })
+                        : t('study.falseCount', { count: studyCount })}
+                    </ThemedText>
+                  </View>
+                ) : batch.isCompleted ? (
                   batch.isPassed ? (
                     // ✅ SUPERATO
                     <View style={[styles.statusBadge, styles.passedBadge]}>
@@ -104,7 +154,8 @@ export default function QuizBatchScreen() {
                 <Ionicons name="chevron-forward" size={18} color={iconColor} style={styles.chevron} />
               </View>
             </Pressable>
-          ))
+            );
+          })
         )}
       </ScrollView>
     </ThemedView>
@@ -124,7 +175,8 @@ const styles = StyleSheet.create({
   backButton: {
     padding: 4,
   },
-  headerTitle: { flex: 1 },
+  headerTitleContainer: { flex: 1 },
+  headerSubtitle: { fontSize: 13, fontWeight: '500', marginTop: 2 },
   scrollViewContent: {
     padding: 16,
     paddingBottom: 40,
@@ -154,6 +206,9 @@ const styles = StyleSheet.create({
   cardPressed: {
     opacity: 0.8,
     transform: [{ scale: 0.98 }],
+  },
+  batchCardDisabled: {
+    opacity: 0.45,
   },
   batchTitle: {
     fontSize: 16,

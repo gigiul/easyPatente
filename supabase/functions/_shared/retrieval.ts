@@ -213,7 +213,9 @@ export async function retrieveForVoice(
         .select("lang_code, explanation")
         .eq("question_id", questionId)
         .in("lang_code", [...new Set([langCode, "it"])]);
-      const byLang = new Map((translations || []).map((t: any) => [t.lang_code, t.explanation]));
+      const byLang = new Map<string, string | null>(
+        (translations || []).map((t: any): [string, string | null] => [t.lang_code, t.explanation]),
+      );
       const cached: string | null = byLang.get(langCode) || byLang.get("it") || null;
       const identifiedSign = identifiedSignOf(q.image_sign_type);
 
