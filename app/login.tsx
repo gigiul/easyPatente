@@ -1,3 +1,5 @@
+import {reportOperation} from '@/lib/productAnalytics';
+import { ProductConsent } from '@/components/ProductConsent';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -38,6 +40,7 @@ export default function LoginScreen() {
       setError(null);
       const { error: signInError } = await signIn(email, password);
       
+      reportOperation('auth',!signInError);
       if (signInError) {
         const errorMessage = signInError.message.startsWith('auth.')
           ? t(signInError.message as any)
@@ -71,6 +74,8 @@ export default function LoginScreen() {
           <ThemedText style={styles.subtitle}>{t('auth.login.subtitle')}</ThemedText>
         </View>
 
+        <Pressable onPress={()=>router.push('/privacy')} accessibilityRole="link"><ThemedText>{t('user.legal.privacy')}</ThemedText></Pressable>
+        <ProductConsent />
         <View style={styles.form}>
           {error && (
             <View style={[styles.errorContainer, { backgroundColor: errorBackgroundColor }]}>

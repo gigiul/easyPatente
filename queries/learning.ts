@@ -1,3 +1,4 @@
+import {track,reportOperation} from '@/lib/productAnalytics';
 import type { UserQuizProgress } from '@/types/user_quiz_progress';
 import { supabase } from '@/lib/supabase';
 import type { LearningStats, LearningSession, LocalLearningSession, QuizDraft } from '@/types/learning';
@@ -33,6 +34,9 @@ export async function beginLearningAttempt(batchId: string, primary: string, sec
     p_batch_id: batchId, p_primary: primary, p_secondary: secondary, p_restart_from: restartFrom,
   });
   if (error) throw error;
+  const session=data.learning_session as LocalLearningSession;
+  if(session.mode!=='review')track(session.mode==='exam'?'exam_started':'practice_started',{},session.attempt_id);
+  else track('feature_opened',{feature:'review'});
   return data;
 }
 
@@ -44,6 +48,8 @@ export async function finalizeLearningAttempt(draft: QuizDraft): Promise<LocalLe
     p_primary: draft.mixed_language ? null : draft.primary_language,
     p_secondary: draft.mixed_language ? null : draft.secondary_language,
   });
+  reportOperation('submit',!error);
   if (error) throw error;
+  if(data.completed && draft.session.mode!=='review') track(draft.session.mode==='exam'?'exam_completed':'practice_completed',{},draft.session.submission_id);
   return { ...draft.session, ...data };
 }

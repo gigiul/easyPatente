@@ -57,3 +57,7 @@ Autorizzare ogni richiesta lato server tramite membership amministrativa privata
 **Verifica T4.** Provare accesso diretto API come anonimo, utente e amministratore. Fixture con almeno cinque soggetti per cella visibile, due coorti, un ritorno D7, doppio errore e rinnovo. Controllare numeri a mano e provare il filtraggio sotto soglia. Mostrare “dati insufficienti” con denominatore zero.
 
 **Uscita dalla PR.** Allegare migrazione, configurazione dei job e dei flag, risultati T1–T4, budget misurato e procedura di revoca accesso admin. Distribuire database → Edge → client → abilitazione Dev. Disattivare la raccolta preservando cancellazione e revoca. I produttori del [tutorial](ONBOARDING_AND_ACTIVATION.md) e dei [pagamenti](STRIPE_MONETIZATION.md) vengono collegati nelle rispettive PR. [Quote Supabase](https://supabase.com/docs/guides/platform/billing-on-supabase)
+
+### Configurazione dell'implementazione
+
+Distribuire product-events con la configurazione JWT del repository. Abilitare in Dev il flag product_analytics e la variabile di build EXPO_PUBLIC_PRODUCT_ANALYTICS. Per i contatori server occorrono operational_metrics e il secret OPERATIONAL_METRICS=true. Inserire l'UUID Auth dell'amministratore in product_private.admins tramite accesso DB amministrativo. La dashboard è /productDashboard. La RPC my_product_data esporta i dati dell'utente corrente. Verificare in cron.job_run_details le esecuzioni product-retention, operation-retention e product-daily.

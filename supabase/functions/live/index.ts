@@ -1,3 +1,4 @@
+import {observe} from '../_shared/observe.ts';
 // Fase 2 — WebSocket proxy client ↔ Gemini Live con RAG, auth, rate limit e
 // persistenza (doc/PLAN_VOICE_CHAT.md).
 //
@@ -82,7 +83,7 @@ async function toText(data: unknown): Promise<string> {
   return String(data);
 }
 
-serve((req) => {
+serve(observe('live', (req) => {
   const upgrade = req.headers.get("upgrade") || "";
   if (upgrade.toLowerCase() !== "websocket") {
     return json(
@@ -475,4 +476,4 @@ serve((req) => {
   });
 
   return response;
-});
+}));

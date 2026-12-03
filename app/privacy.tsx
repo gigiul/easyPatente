@@ -1,3 +1,4 @@
+import { ProductConsent } from '@/components/ProductConsent';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -105,7 +106,7 @@ export default function PrivacyScreen() {
           </ThemedText>
           <ThemedText style={[styles.paragraph, { marginTop: 6 }]}>
             • <ThemedText style={styles.bold}>{"Nessuna vendita di dati: "}</ThemedText>
-            {"Nessun dato personale viene ceduto o venduto a soggetti terzi a scopo pubblicitario o commerciale. Il servizio non usa analytics, pubblicità o strumenti di tracciamento."}
+            {"Nessun dato personale viene ceduto o venduto a soggetti terzi a scopo pubblicitario o commerciale. Le statistiche facoltative sono gestibili in questa pagina."}
           </ThemedText>
           <ThemedText style={[styles.paragraph, { marginTop: 6 }]}>
             • <ThemedText style={styles.bold}>{"Fornitori tecnici: "}</ThemedText>
@@ -132,6 +133,7 @@ export default function PrivacyScreen() {
           </ThemedText>
         </View>
 
+        <ProductConsent settings />
         <View style={{ height: 40 }} />
       </ScrollView>
     </ThemedView>
