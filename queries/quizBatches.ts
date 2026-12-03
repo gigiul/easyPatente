@@ -1,4 +1,5 @@
 import { readQuizDraft } from '@/lib/quizDraft';
+import { sortQuizBatches } from '@/lib/quizBatchOrder';
 import { supabase } from '@/lib/supabase';
 
 export const MAX_ALLOWED_ERRORS = 3;
@@ -11,7 +12,7 @@ export async function fetchQuizBatchesByCategory(categoryId: string) {
     .order('created_at', { ascending: true });
   if (error) throw error;
   
-  return (data || []).map((batch, index) => ({
+  return sortQuizBatches(data || []).map((batch, index) => ({
     ...batch,
     moduleIndex: index + 1
   }));
@@ -43,8 +44,9 @@ export async function fetchQuizBatchesWithProgress(categoryId: string, userId: s
 
   if (error) throw error;
 
-  const drafts = await Promise.all((data ?? []).map(batch => readQuizDraft(userId, batch.id).catch(() => null)));
-  return data?.map((batch, index) => {
+  const orderedBatches = sortQuizBatches(data || []);
+  const drafts = await Promise.all(orderedBatches.map(batch => readQuizDraft(userId, batch.id).catch(() => null)));
+  return orderedBatches.map((batch, index) => {
     const remote = batch.user_quiz_progress?.[0] || null;
     const draft = drafts[index];
     const progress = draft && remote && !remote.completed && draft.session.revision === remote.learning_revision
@@ -73,5 +75,5 @@ export async function fetchQuizBatchesWithProgress(categoryId: string, userId: s
       progress,
       moduleIndex: index + 1
     };
-  }) || [];
+  });
 }

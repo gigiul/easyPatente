@@ -52,9 +52,20 @@ La repository segue un'architettura modulare chiara e basata sui concetti tipici
   - Carica i titoli dei batch dinamicamente mediante chiavi i18n memorizzate nel database, garantendo una localizzazione perfetta.
 
 ### 3. Selezione Quiz Batch (Blocchi)
+
+Le query dei moduli (`queries/quizBatches.ts`) applicano
+`lib/quizBatchOrder.ts` prima di assegnare
+`moduleIndex`. L'ordine usa il suffisso numerico del titolo (`QB_VEHICLES_1`,
+`_2`, …, `_10`), perché gli import assegnano lo stesso `created_at` a più moduli.
+Le bozze locali vengono caricate dopo l'ordinamento e restano associate al batch ID.
+Il solo `ORDER BY created_at` non garantiva lo stesso ordine nei due database:
+in Prod il modulo 8 della categoria Veicoli era mostrato come modulo 1.
+Correzione locale verificata su tutte le 48 categorie e sui 300 moduli; richiede
+una distribuzione aggiornata del client per correggere le app già online.
+
 - **`app/quizBatch/index.tsx` (Quiz Batch Screen)**:
   - Recupera i blocchi di domande associati alla categoria selezionata (parametro `categoryId`) e allo stato di avanzamento utente (grazie all'hook `useQuizBatches`).
-  - I blocchi (Batch) sono chiamati genericamente **"Moduli"** (es. "Modulo 1", "Modulo 2") e numerati sequenzialmente in base all'ordine di creazione.
+  - I blocchi (Batch) sono chiamati genericamente **"Moduli"** (es. "Modulo 1", "Modulo 2") e numerati secondo il suffisso numerico del titolo del modulo.
   - L'UI elenca i moduli sotto forma di card indicando le metriche dello svolgimento ("Inizia", "In corso 5/30", "Completato").
   - Un tap porta l'utente dentro il quiz effettivo passandogli il `batchId` e il titolo formattato.
 
@@ -108,6 +119,7 @@ La repository segue un'architettura modulare chiara e basata sui concetti tipici
 - **`lib/siteConfig.ts`**: subdomain detection on web (`window.location.hostname`, `EXPO_PUBLIC_SITE` override) → maps host → language rules (primary `it` + optional site secondary) and per-site meta; `null` on apex/mobile → full list. Used by `queries/languages.ts` (upstream filter), `app/_layout.tsx`, `app/(tabs)/user.tsx` and `hooks/useLanguage.ts`. Plan: `doc/plans/SUBDOMAIN_LANGUAGES.md`.
 - **`metro.config.js`**: `unstable_enablePackageExports:false` + `babel.config.js` `babel-plugin-transform-import-meta` fix `zustand@5` `import.meta` su web.
 - **`package.json`**: `web:export:dev` (`dotenv-cli -e .env`) e `web:export:prod` (`-e .env.production`) con `--clear && npx serve dist`.
+
 ----
 
 ## 🧠 Flusso Dati (Data Flow & State Management)
@@ -154,15 +166,19 @@ Il progetto sfrutta le funzioni PostgreSQL eseguite lato DB (tramite `supabase.r
 
 Moduli condivisi in `supabase/functions/_shared/` (`env`, `cors`, `llm`, `embedding`, `retrieval`,
 `guards`) usati dalle funzioni HTTP; la vocale (`live`) riusa `guards` + `retrieval`. Modello da
-`GEMINI_MODEL` (DEV: `gemini-flash-lite-latest`), re-rank da `GEMINI_RERANK_MODEL`.
-`explain-question` e `chat` sono **deployate su DEV**; `live` è al momento **solo locale**
-(`supabase functions serve`).
+`GEMINI_MODEL` (configurazione remota verificata il 3 dicembre 2026:
+`gemma-4-26b-a4b-it`), re-rank da `GEMINI_RERANK_MODEL`.
+Le tre funzioni aggiornate sono distribuite in Dev e Prod con gli stessi hash
+di bundle, verificati nel rilascio contenuti v4 del 3 dicembre 2026. `chat` ed `explain-question` mantengono `verify_jwt=true`,
+`live` mantiene `verify_jwt=false` e verifica il token nel protocollo WebSocket.
 
 - **`explain-question`** — spiegazione della domanda con retrieval ibrida:
   cache (`question_translations.explanation`) → Path A **sign-pinned** (`image_sign_type` ≠
   `NON_IDENTIFICATO` + categoria segnaletica) oppure Path B **cosine + filtro categoria** + **re-rank LLM**
-  sul testo della domanda → generazione (con immagine) → cache. La risposta espone
+  sul testo della domanda → generazione da manuale e metadati del segnale → cache. La risposta espone
   `retrieval_path`, `identified_sign`, `reranked`, `sections`, `has_image`, `from_cache`.
+  Il bucket immagini è privato: il runtime corrente usa manuale e metadati del segnale;
+  `has_image` indica la presenza del filename e non prova l’invio dei pixel al modello.
 - **`chat`** — assistente conversazionale con rate limit (`has_ai`, `chat_daily_limit`); se il payload contiene
   `question_id` usa la stessa retrieval ibrida e inietta la spiegazione già cache di quella domanda, altrimenti
   parte dalla sola domanda utente. Risposta con `retrieval_path`/`reranked` e `remaining_requests`.
@@ -315,23 +331,49 @@ Si potrebbe aggiungere una tabella con le segnalazioni degli utenti con un limit
 - **Maintenance mode**:
 Implmentare un hook che nel caso venga flaggato a true un parametro nel db visualizzi una schermata di maintenance mode durante la quale non è possibile utilizzare l'app tranne per gli admin ( creare nuova colonna nella tabella profiles per flaggare gli admin )
 
-- **AI Assistant Integrato (RAG)** — 🟡 implementato su **DEV**:
+- **AI Assistant Integrato (RAG)** — implementato e verificato in Dev e Prod nel rilascio v4:
   Due **Supabase Edge Functions** (`explain-question` e `chat`) con **pgvector** (`manual_chunks.embedding vector(768)`)
   + moduli condivisi `_shared/`. Retrieval **ibrida**: per le domande con segnale identificato
   (`questions.image_sign_type` + `sign_to_chunk`) si aggancia alla sezione esatta del manuale, altrimenti
   coseno filtrato per categoria con **re-rank LLM**; le spiegazioni vengono cacheate in
   `question_translations.explanation`. La chat accetta `question_id` per contestualizzarsi alla domanda aperta.
-  Restano da fare: promozione su PROD, evaluation estesa e test sui modelli di produzione (vedi
+  Corpus v4: 568 chunk a 768 dimensioni, 204 associazioni dei segnali; strumenti offline
+  canonici in `easyPatenteRagPipeline`. Restano da fare: evaluation estesa e QA dell'app (vedi
   `doc/EXECUTION_PLAN_RAG_IMAGES.md`).
-- **Chat vocale full-duplex (Gemini Live API)** — 🟡 implementata in locale (deploy DEV pendente):
+- **Chat vocale full-duplex (Gemini Live API)** — funzione e pacchetto aggiornati in Dev e Prod:
   Conversazione vocale in tempo reale (`gemini-3.8-live`) sempre groundata dal RAG tramite tool
   `retrieve_manual_context` (`behavior = BLOCKING`), con proxy Edge Function WS
   (`supabase/functions/live/`), web-first (AudioWorklet PCM16 in `lib/liveAudio.web.ts`), riuso di
   rate limit/history/UI della chat testuale (`store/voice.ts`, `lib/liveVoice.ts`, flag
   `feature_flags.voice` default `false` via migration `20260930100000_add_voice_feature_flag`).
   Piano completo con fasi ed exit criteria: `doc/PLAN_VOICE_CHAT.md`. Restano: test locale completo
-  in browser, deploy DEV e attivazione esplicita del flag.
-- **Statistiche personali** — implementate nel pacchetto locale, non distribuite: schermata dal profilo, ledger tentativi privato, indice euristico v1 e suggerimenti per categorie. Non è una probabilità di promozione. Restano QA visivo/native e verifica della migrazione completa su Supabase locale prima del rilascio. Vedi `doc/LEARNING_STATISTICS.md`.
+  in browser e attivazione esplicita del flag.
+- **Statistiche personali** — backend migrato in Dev e Prod; UI nel pacchetto locale, non pubblicata: schermata dal profilo, ledger tentativi privato, indice euristico v1 e suggerimenti per categorie. Non è una probabilità di promozione. Verifiche database riuscite in PGlite e sui dati Prod dentro una transazione annullata prima dell'applicazione; restano QA visivo/native e distribuzione del client. Vedi `doc/LEARNING_STATISTICS.md`.
+
+## Rilascio contenuti v4 del 3 dicembre 2026
+
+Dev è la fonte corrente, dopo il recupero iniziale delle 48 categorie e delle 144
+traduzioni di categoria da Prod. Dati e immagini sono stati promossi: 9.000 domande,
+300 moduli, 18.000 testi IT/ES e 1.022 spiegazioni originali recuperate da OpenCode.
+Le traduzioni bengalesi delle domande e le spiegazioni di prova sono rimosse; i nomi
+bengalesi delle categorie sono conservati. I 17.940 testi v3 sono invariati.
+
+I bucket privati contengono i medesimi 1.432 oggetti. Lo snapshot v4 aveva 1.431
+filename referenziati; la patch successiva su Q_VEHICLES_213 usa la figura
+QB_VEHICLES_img_10.jpg e porta i filename referenziati a 1.430 in entrambi gli ambienti.
+Sono stati conservati il segnaposto Dev e il duplicato non referenziato. Le cache
+embedding delle domande sono state invalidate e i dati generati dai test rimossi.
+Profili, progressi, errori, conversazioni e i 13 batch d'esame per ambiente restano
+indipendenti e preservati. La promozione selettiva esclude anche `learning_private`.
+
+Il rilascio è completato con l’eccezione pgvector accettata dall’utente: 0.8.0
+in Dev e 0.8.2 in Prod. La migrazione dell’estensione è archiviata fuori dalla
+directory operativa; la pulizia della policy Storage è applicata. Le 17 versioni
+di migrazione, il pacchetto Edge e la configurazione effettiva dei provider sono
+allineati. I test Prod per segnale, fallback e cache IT/ES sono riusciti.
+Stato, hash e prove sono nel progetto `quizConverter`,
+dataset `datasets/2026-12-03_text-v4` e backup fuori versione
+`backups/releases/20261203-v4`. Procedura: [CONTENT_RELEASES.md](CONTENT_RELEASES.md).
 
 
 

@@ -2,6 +2,17 @@
 
 > DEV is source of truth. Never edit schema via SQL Editor. All schema changes must go through versioned migrations in `supabase/migrations/`.
 
+## Content releases (2026-12-03)
+
+Follow [doc/CONTENT_RELEASES.md](../doc/CONTENT_RELEASES.md) for selective content,
+RAG, image and Edge releases. Preserve users, runtime statistics and generated
+exam batches. The v4 content, images and Edge bundles are verified on both projects;
+the same 17 migration versions are applied. The user accepted pgvector DEV 0.8.0 /
+PROD 0.8.2. Its unapplied migration is archived under `doc/archived-migrations/`;
+only the storage cleanup was applied. Do not start a platform upgrade implicitly.
+Explicit extension versions may be ignored by Supabase: verify the actual
+installed version inside the migration transaction.
+
 ## Projects
 - **DEV** `mvkxafzywzuohnbqjqmo` (West EU, Ireland) — `easypatente`
 - **PROD** `pydwxyxvnkytelbapbsk` (Central EU, Frankfurt) — `easyPatenteProd`
@@ -68,5 +79,5 @@ supabase link --project-ref mvkxafzywzuohnbqjqmo  # back to DEV
 - [ ] `supabase migration list --linked` shows all locals as Remote applied
 - [ ] `supabase db diff --linked` → No changes
 - [ ] Table Editor shows 15 tables, RLS enabled
-- [ ] `select * from pg_extension where extname='vector'` → 0.8.0
+- [ ] Verify the expected platform extension version (v4 accepted: DEV 0.8.0, PROD 0.8.2)
 - [ ] Test auth trigger: sign up with allowed domain → `profiles` row created

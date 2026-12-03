@@ -117,8 +117,8 @@ serve((req) => {
   const pending: string[] = [];
   const tStart = Date.now();
   let closing = false;
-  let capTimer: number | undefined;
-  let idleTimer: number | undefined;
+  let capTimer: ReturnType<typeof setTimeout> | undefined;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
 
   const log = (...args: unknown[]) => console.log(`[live +${((Date.now() - tStart) / 1000).toFixed(1)}s]`, ...args);
 
