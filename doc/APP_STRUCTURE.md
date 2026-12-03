@@ -393,3 +393,7 @@ dataset `datasets/2026-12-03_text-v4` e backup fuori versione
 ### Presentazione statistiche e notifiche di salvataggio
 
 Grades are shown on a 1–10 scale in the profile, statistics and category mastery through `formatLearningGrade`; the SQL formula still uses the 0–100 scale. The `QuizSaveStatus` banner is hidden in every state by explicit user request. Initial read errors show a dedicated message with Retry. The write protocol is no longer unchanged: the client keeps a local draft during the quiz and sends a single `finalize_learning_attempt` at completion (see `doc/LEARNING_STATISTICS.md`).
+
+## Repository e branch
+
+L’app usa development → main; quizConverter ed easyPatenteRagPipeline usano main e branch brevi indipendenti. Dettagli: [REPOSITORY_WORKFLOW.md](REPOSITORY_WORKFLOW.md).

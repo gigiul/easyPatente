@@ -60,7 +60,7 @@ e configurazione effettiva sono verificati. La migrazione Storage `2026120300413
 è applicata in Dev e Prod (17 versioni in entrambi). L’utente ha accettato pgvector
 Dev 0.8.0 / Prod 0.8.2; `20261203004330` è archiviata in
 `doc/archived-migrations/`, fuori dalla directory eseguita dalla CLI. Nessun upgrade
-della piattaforma. I file del rilascio sono raccolti sul branch development.
+della piattaforma. I file sono versionati su main nei repository dati e RAG; il runtime dell’app segue development → main. Vedere [REPOSITORY_WORKFLOW.md](REPOSITORY_WORKFLOW.md).
 
 `quizConverter/finalize_release.py audit` confronta il run v4 con entrambi i
 progetti e i file locali; `package` congela l’archivio solo dopo il superamento
