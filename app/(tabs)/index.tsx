@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -16,6 +16,7 @@ type ActiveTab = 'categories' | 'hard';
 export default function HomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const {tutorialFallback}=useLocalSearchParams<{tutorialFallback?:string}>();
   const { categories, hardCategories, loading } = useCategories();
   const { isPremium: isUserPremium } = usePremiumStatus();
   const [activeTab, setActiveTab] = useState<ActiveTab>('categories');
@@ -158,6 +159,7 @@ export default function HomeScreen() {
       </View>
 
       {/* ── Content ── */}
+      {tutorialFallback==='1' && <ThemedText>{t('tutorial.fallback')}</ThemedText>}
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollViewContent}

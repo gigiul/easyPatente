@@ -11,10 +11,11 @@ import { useLanguagesStore } from '@/store/languages';
 import { useUserProfileStore } from '@/store/user';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams, type Href } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import {nextTutorialStep} from '@/lib/onboarding';
+import { useEffect, useRef } from 'react';
 import 'react-native-reanimated';
 
 
@@ -26,6 +27,18 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
   const userProfile = useUserProfileStore((state) => state.user);
+  const pathname=usePathname(), params=useGlobalSearchParams();
+  const destination=useRef<Href|null>(null);
+  const flagsLoaded=useFeatureFlagsStore(s=>s.loaded);
+  const onboarding=useFeatureFlagsStore(s=>s.flags.onboarding_v1);
+  useEffect(()=>{
+    if(loading || !session || userProfile?.id!==session.user.id || !flagsLoaded || !onboarding || pathname!=='/')return;
+    let active=true;
+    void nextTutorialStep(session.user.id).then(step=>{
+      if(active && step)router.replace({pathname:'/onboarding' as any,params:{step:String(step)}});
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  },[loading,session?.user.id,userProfile?.id,flagsLoaded,onboarding,pathname,router]);
   const languages = useLanguagesStore((state) => state.languages);
   const { setSecondaryLanguagePreference } = useLanguage();
 
@@ -109,10 +122,13 @@ export default function RootLayout() {
 
     if (session) {
       if (inLoginScreen || inSignupScreen) {
-        router.replace('/(tabs)');
+        router.replace(destination.current??'/(tabs)');
+        destination.current=null;
       }
     } else {
       if (!inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
+        if(['/quiz','/examQuiz','/premiumReturn','/studyModule'].includes(pathname))
+          destination.current={pathname,params} as Href;
         router.replace('/login');
       }
     }
