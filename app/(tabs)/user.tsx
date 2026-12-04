@@ -1,7 +1,11 @@
+import {PremiumExposure} from '@/components/PremiumExposure';
 import { LearningSummary } from '@/components/LearningSummary';
 import { useFeatureFlagsStore } from '@/store/featureFlags';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import {useSubscription} from '@/hooks/useSubscription';
+import {supportedSale,openPremium} from '@/lib/premium';
+import {useFeatureFlagsStore as useBillingFlags} from '@/store/featureFlags';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +28,9 @@ export default function UserScreen() {
   const { t } = useTranslation();
   const statisticsEnabled = useFeatureFlagsStore((state) => state.flags.learning_statistics);
   const router = useRouter();
+  const {status:billing}=useSubscription();
+  const sales=useBillingFlags(s=>s.flags.premium_checkout);
+
   const { signOut, session } = useAuth();
   const languages = useLanguagesStore((state) => state.languages);
   const userProfile = useUserProfileStore((state) => state.user);
@@ -190,10 +197,10 @@ export default function UserScreen() {
             {session?.user?.email}
           </ThemedText>
 
-          <View style={[styles.badge, { backgroundColor: userProfile?.is_premium ? '#F59E0B' : borderColor }]}>
-            <Ionicons name={userProfile?.is_premium ? "star" : "person"} size={12} color={userProfile?.is_premium ? "#FFF" : accentColor} />
-            <ThemedText style={[styles.badgeText, { color: userProfile?.is_premium ? "#FFF" : accentColor }]}>
-              {userProfile?.is_premium ? t('user.account.premium') : t('user.account.free')}
+          <View style={[styles.badge, { backgroundColor: (billing?.premium_active??userProfile?.is_premium) ? '#F59E0B' : borderColor }]}>
+            <Ionicons name={(billing?.premium_active??userProfile?.is_premium) ? "star" : "person"} size={12} color={(billing?.premium_active??userProfile?.is_premium) ? "#FFF" : accentColor} />
+            <ThemedText style={[styles.badgeText, { color: (billing?.premium_active??userProfile?.is_premium) ? "#FFF" : accentColor }]}>
+              {(billing?.premium_active??userProfile?.is_premium) ? t('user.account.premium') : t('user.account.free')}
             </ThemedText>
           </View>
         </View>
@@ -276,6 +283,8 @@ export default function UserScreen() {
         </ThemedText>
         <View style={[styles.card, { backgroundColor: cardBackgroundColor, borderColor }]}>
           {renderSettingRow('school-outline', t('tutorial.replay'), undefined, ()=>router.push({pathname:'/onboarding' as any,params:{replay:'1'}}))}
+          {supportedSale && sales && billing && !billing.can_manage && !(billing.premium_active && billing.ai_allowed) && <PremiumExposure origin="profile"/>}
+          {supportedSale && billing && (billing.can_manage || sales && !(billing.premium_active && billing.ai_allowed)) && renderSettingRow('star-outline',t(billing.can_manage?'billing.manage':'billing.upgrade'),undefined,()=>billing.can_manage?router.push('/premium' as any):openPremium('profile'))}
           {renderSettingRow('document-text-outline', t('user.legal.terms'), undefined, () => router.push('/terms' as any))}
           {renderSettingRow('shield-checkmark-outline', t('user.legal.privacy'), undefined, () => router.push('/privacy' as any))}
           {renderSettingRow('information-circle-outline', t('user.legal.version'), appVersion)}

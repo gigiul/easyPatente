@@ -54,6 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: true,
   },
   extra: {
+    productAnalyticsEnabled: process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS === 'true' || process.env.VERCEL_ENV === 'preview',
     router: {},
     eas: {
       projectId: 'f14f10d2-5092-4112-8da1-7fdbadd07ae4',

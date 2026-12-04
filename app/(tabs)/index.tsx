@@ -1,3 +1,5 @@
+import {PremiumExposure} from '@/components/PremiumExposure';
+import { openPremium } from '@/lib/premium';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -18,7 +20,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const {tutorialFallback}=useLocalSearchParams<{tutorialFallback?:string}>();
   const { categories, hardCategories, loading } = useCategories();
-  const { isPremium: isUserPremium } = usePremiumStatus();
+  const { isPremium: isUserPremium, loading: checkingPremium } = usePremiumStatus();
   const [activeTab, setActiveTab] = useState<ActiveTab>('categories');
 
   const tabBg = useThemeColor({ light: '#F3F4F6', dark: '#1F2937' }, 'background');
@@ -34,7 +36,8 @@ export default function HomeScreen() {
   const iconColor = useThemeColor({ light: '#2563EB', dark: '#60A5FA' }, 'text');
 
   const handleCategoryPress = (categoryId: string, isCategoryPremium: boolean) => {
-    if (isCategoryPremium && !isUserPremium) return;
+    if (isCategoryPremium && checkingPremium)return;
+    if (isCategoryPremium && !isUserPremium){openPremium('home_category');return;}
 
     const allCategories = [...categories, ...hardCategories];
     const category = allCategories.find((c) => c.id === categoryId);
@@ -72,6 +75,7 @@ export default function HomeScreen() {
               ]}
               onPress={() => handleCategoryPress(category.id, category.is_premium)}
             >
+              {isLocked && !checkingPremium && <PremiumExposure origin="home_category"/>}
               <View style={[styles.categoryIconContainer, { backgroundColor: iconBg }]}>
                 <Ionicons name={category.icon_url as any} size={28} color={iconColor} />
               </View>

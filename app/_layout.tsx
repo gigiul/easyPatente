@@ -126,7 +126,7 @@ export default function RootLayout() {
         destination.current=null;
       }
     } else {
-      if (!inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
+      if (!(firstSegment==='premiumReturn' && params.native==='1') && !inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
         if(['/quiz','/examQuiz','/premiumReturn','/studyModule'].includes(pathname))
           destination.current={pathname,params} as Href;
         const campaign = campaignAtEntry();
@@ -177,13 +177,6 @@ export default function RootLayout() {
       <Head>
         <title>{metaTitle}</title>
         <meta name="description" content={metaDescription} />
-        <meta name="theme-color" content="#2563EB" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="Quiz Patente" />
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
       </Head>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>

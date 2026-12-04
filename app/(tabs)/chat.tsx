@@ -1,3 +1,7 @@
+import {PremiumExposure} from '@/components/PremiumExposure';
+import {useSubscription} from '@/hooks/useSubscription';
+import {supportedSale,openPremium} from '@/lib/premium';
+import {ThemedButton} from '@/components/ThemedButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -195,7 +199,10 @@ export default function ChatScreen() {
     loadMessages,
     loadRemainingRequests,
   } = useChatStore();
-  const chatEnabled = useFeatureFlagsStore((state) => state.flags.chat) && profile?.has_ai;
+  const {status:billing}=useSubscription();
+  const chatFlag=useFeatureFlagsStore(s=>s.flags.chat);
+  const sales=useFeatureFlagsStore(s=>s.flags.premium_checkout);
+  const chatEnabled=chatFlag && (billing?.ai_allowed??profile?.has_ai);
   const voiceFlag = useFeatureFlagsStore((state) => state.flags.voice);
   const voiceActive = useVoiceStore((state) => state.active);
   const voiceStatus = useVoiceStore((state) => state.status);
@@ -474,6 +481,8 @@ export default function ChatScreen() {
           <ThemedText style={[styles.notEnabledText, { color: secondaryTextColor }]}>
             {t('chat.notEnabled')}
           </ThemedText>
+          {chatFlag && sales && supportedSale && billing && !billing.ai_allowed && <PremiumExposure origin="chat"/>}
+          {chatFlag && sales && supportedSale && billing && !billing.ai_allowed && <ThemedButton title={t('billing.upgrade')} onPress={()=>openPremium('chat')}/>}
         </View>
       </ThemedView>
     );
