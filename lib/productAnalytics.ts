@@ -24,6 +24,7 @@ export const subscribeChoice = (fn: () => void) => {
     watchers.delete(fn);
   };
 };
+export const canTrack = () => ready && productAvailable;
 export const currentChoice = () => saved?.choice ?? null;
 function changed() {
   watchers.forEach((fn) => fn());
@@ -115,6 +116,7 @@ export function syncProduct(account: string | null) {
       return;
     }
     ready = revision === epoch && !!saved?.token;
+    changed();
   }).catch(() => {
     ready = false;
   });
@@ -145,9 +147,7 @@ export function chooseProduct(yes: boolean) {
     });
     if (revision !== epoch) return;
     ready = true;
-    if (!account) {
-      track('landing_viewed', { campaign: campaignAtEntry() ?? 'unknown' });
-    }
+    changed();
   });
 }
 async function flush() {

@@ -14,6 +14,8 @@ import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams, type Href } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
+import { Platform } from 'react-native';
+import { landingPaths } from '@/components/landing/copy';
 import {nextTutorialStep} from '@/lib/onboarding';
 import { useEffect, useRef } from 'react';
 import 'react-native-reanimated';
@@ -26,6 +28,7 @@ export default function RootLayout() {
   const { session, loading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const publicLanding = String(segments[0]) === '(public)';
   const userProfile = useUserProfileStore((state) => state.user);
   const pathname=usePathname(), params=useGlobalSearchParams();
   const destination=useRef<Href|null>(null);
@@ -63,8 +66,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     // Initial fetch of languages - can be done without session now that RLS is open
-    fetchLanguages().catch(console.error);
-  }, []);
+    if (!publicLanding) fetchLanguages().catch(console.error);
+  }, [publicLanding]);
 
   useEffect(() => {
     // Fetch profile and feature flags whenever session changes (after login)
@@ -110,7 +113,7 @@ export default function RootLayout() {
 
 
   useEffect(() => {
-    if (loading) {
+    if (loading || publicLanding) {
       return;
     }
 
@@ -130,13 +133,16 @@ export default function RootLayout() {
         if(['/quiz','/examQuiz','/premiumReturn','/studyModule'].includes(pathname))
           destination.current={pathname,params} as Href;
         const campaign = campaignAtEntry();
-        router.replace(campaign ? { pathname: '/login', params: { utm_source: campaign } } : '/login');
+        const browserEntry = pathname === '/' && Platform.OS === 'web' && !window.matchMedia('(display-mode: standalone)').matches;
+        const origin = browserEntry ? window.location.origin : '';
+        const entry = browserEntry ? landingPaths[origin === SITE_BASES.es ? 'es' : origin === SITE_BASES.bn ? 'bn' : 'it'] : '/login';
+        router.replace((campaign ? { pathname: entry, params: { utm_source: campaign } } : entry) as Href);
       }
     }
   }, [session, loading, segments]);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
+    if (publicLanding || typeof document === 'undefined') return;
 
     document.title = metaTitle;
 
@@ -144,6 +150,7 @@ export default function RootLayout() {
     if (desc) desc.setAttribute('content', metaDescription);
 
     // Self-referencing canonical + hreflang (same route on every subdomain)
+    const ownedLinks: HTMLLinkElement[] = [];
     const upsertLink = (href: string, hreflang?: string) => {
       const sel = hreflang
         ? `link[rel="alternate"][hreflang="${hreflang}"]`
@@ -154,6 +161,7 @@ export default function RootLayout() {
         el.setAttribute('rel', hreflang ? 'alternate' : 'canonical');
         if (hreflang) el.setAttribute('hreflang', hreflang);
         document.head.appendChild(el);
+        ownedLinks.push(el);
       }
       el.setAttribute('href', href);
     };
@@ -164,22 +172,25 @@ export default function RootLayout() {
       upsertLink(`${base}${path}`, lang);
     }
     upsertLink(`${SITE_BASES.it}${path}`, 'x-default');
-  }, [metaTitle, metaDescription]);
+    return () => { ownedLinks.forEach(link => link.remove()); };
+  }, [metaTitle, metaDescription, publicLanding]);
 
-  if (!loaded || loading) {
+  if (!publicLanding && (!loaded || loading)) {
     // Async font loading only occurs in development.
     // Wait for auth to finish loading to prevent unauthenticated API requests.
-    return null;
+    return <Head><html lang="it" /></Head>;
   }
 
   return (
     <>
-      <Head>
+      {!publicLanding && <Head>
+        <html lang="it" />
         <title>{metaTitle}</title>
         <meta name="description" content={metaDescription} />
-      </Head>
+      </Head>}
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
+        <Stack.Screen name="(public)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="signup" options={{ headerShown: false }} />

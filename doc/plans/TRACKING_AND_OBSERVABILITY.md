@@ -75,3 +75,9 @@ L'amministratore Dev è stato abilitato il 4 dicembre 2026 ed è stato verificat
 - [ ] Verificare ritorno D1 e D7 quando le coorti sono mature. I test sintetici già eseguiti hanno verificato i conteggi senza attendere sette giorni reali.
 
 Per il rilascio pubblico restano da approvare informativa e modalità di consenso per il pubblico effettivamente ammesso e da stimare le quote con traffico rappresentativo. I test Dev hanno elaborato poche decine di eventi e non rappresentano una prova di carico.
+
+### Landing pubblica in Dev · 5 dicembre 2026
+
+Le route /inizia, /empieza e /bn/start emettono landing_viewed una volta per ingresso osservabile quando il consenso è pronto. Nelle build precedenti il dato era legato all'accettazione sulla schermata pubblica. Considerare la versione del client e la data di rollout nel confronto storico. Il clic su iscrizione, la prima risposta al quiz di esempio e l'apertura della spiegazione dimostrativa usano landing_action. La dashboard mostra soggetti distinti con gli stessi filtri e la stessa soglia delle metriche prodotto. Il primo modulo reale continua a essere contato solo al salvataggio. Le proprietà ammesse escludono risposta, testo della domanda e testo della spiegazione.
+
+Distribuzione Dev: applicare la migrazione landing_engagement, distribuire product-events con il catalogo aggiornato e infine il client. Per un rollback ripristinare il client precedente. Il collector può continuare ad accettare gli eventi di entrambi i client.
