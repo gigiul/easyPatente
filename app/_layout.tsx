@@ -1,4 +1,4 @@
-import { syncProduct, track } from '@/lib/productAnalytics';
+import { campaignAtEntry, syncProduct, track } from '@/lib/productAnalytics';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -113,7 +113,8 @@ export default function RootLayout() {
       }
     } else {
       if (!inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
-        router.replace('/login');
+        const campaign = campaignAtEntry();
+        router.replace(campaign ? { pathname: '/login', params: { utm_source: campaign } } : '/login');
       }
     }
   }, [session, loading, segments]);

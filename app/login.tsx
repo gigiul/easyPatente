@@ -1,4 +1,4 @@
-import {reportOperation} from '@/lib/productAnalytics';
+import { campaignAtEntry, reportOperation } from '@/lib/productAnalytics';
 import { ProductConsent } from '@/components/ProductConsent';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -60,7 +60,8 @@ export default function LoginScreen() {
   };
 
   const handleSignUp = () => {
-    router.replace('/signup');
+    const campaign = campaignAtEntry();
+    router.replace(campaign ? { pathname: '/signup', params: { utm_source: campaign } } : '/signup');
   };
 
   return (

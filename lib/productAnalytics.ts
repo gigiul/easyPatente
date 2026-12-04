@@ -52,8 +52,23 @@ async function call(action: string, token?: string, batch?: Item[]) {
   if (error) throw error;
   return data as { allowed?: boolean; token?: string };
 }
+async function revoke(account: string | null, credential?: Saved | null) {
+  if (account) {
+    const { error } = await supabase.rpc('refuse_my_product_metrics', {
+      visitor_token: credential?.token ?? null,
+    });
+    if (error) throw error;
+  } else if (credential?.token) await call('revoke', credential.token);
+}
+export function campaignAtEntry() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('utm_source');
+  if (!raw) return null;
+  return raw === 'school' || raw === 'search' || raw === 'social' ? raw : 'other';
+}
 export function syncProduct(account: string | null) {
   halt();
+  const revision = epoch;
   return exclusive(async () => {
     const raw = await storage.get(key);
     saved = raw ? JSON.parse(raw) : null;
@@ -64,7 +79,7 @@ export function syncProduct(account: string | null) {
     }
     const outstanding = account && (await storage.get(key + '/revoke/' + account));
     if (outstanding || saved?.pending || (account && saved?.choice === 'refused' && !saved.account)) {
-      await call('revoke', saved?.token);
+      await revoke(account, saved);
       if (account) await storage.delete(key + '/revoke/' + account);
       await remember({ choice: 'refused', account });
       return;
@@ -98,13 +113,14 @@ export function syncProduct(account: string | null) {
       await remember(null);
       return;
     }
-    ready = !!saved?.token;
+    ready = revision === epoch && !!saved?.token;
   }).catch(() => {
     ready = false;
   });
 }
 export function chooseProduct(yes: boolean) {
   halt();
+  const revision = epoch;
   return exclusive(async () => {
     const { data } = await supabase.auth.getSession();
     const account = data.session?.user.id ?? null;
@@ -113,7 +129,7 @@ export function chooseProduct(yes: boolean) {
       const remote = !!token || !!account;
       await remember({ choice: 'refused', account, token, pending: remote });
       if (remote) {
-        await call('revoke', token);
+        await revoke(account, saved);
         await remember({ choice: 'refused', account });
       }
       return;
@@ -126,20 +142,10 @@ export function chooseProduct(yes: boolean) {
       token: response.token,
       expires: Date.now() + 7 * 86400000,
     });
+    if (revision !== epoch) return;
     ready = true;
     if (!account) {
-      const source =
-        Platform.OS === 'web' && typeof window !== 'undefined'
-          ? new URLSearchParams(window.location.search).get('utm_source')
-          : null;
-      track('landing_viewed', {
-        campaign:
-          source === 'school' || source === 'social' || source === 'search'
-            ? source
-            : source
-              ? 'other'
-              : 'unknown',
-      });
+      track('landing_viewed', { campaign: campaignAtEntry() ?? 'unknown' });
     }
   });
 }
