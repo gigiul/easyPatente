@@ -10,6 +10,7 @@ type Report = {
   metrics: { section: string; key: string; n: number; base: number | null }[];
 };
 type Ops = { operation: string; total: number; failed: number; percent_failed: number };
+type Dropoff = { step: string; base: number; skips: number; abandoned: number };
 const sections = {
   acquisition: 'Acquisizione',
   usage: 'Uso delle funzioni',
@@ -28,10 +29,12 @@ export default function ProductDashboard() {
     [report, setReport] = useState<Report | null>(null),
     [error, setError] = useState(false);
   const [payments, setPayments] = useState<number | null>(null);
+  const [dropoff, setDropoff] = useState<Dropoff[]>([]);
   useEffect(() => {
     let active = true;
     setReport(null);
     setOps([]);
+    setDropoff([]);
     setError(false);
     setPayments(null);
     if (Platform.OS === 'web')
@@ -43,13 +46,15 @@ export default function ProductDashboard() {
         }),
         supabase.rpc('product_ops_report', { days }),
         supabase.rpc('product_payment_count', { days }),
-      ]).then(([product, health, billing]) => {
+        supabase.rpc('product_tutorial_dropoff', { days }),
+      ]).then(([product, health, billing, tutorial]) => {
         if (active) {
-          if (product.error || health.error) {
+          if (product.error || health.error || tutorial.error) {
             setError(true);
             return;
           }
           setReport(product.data);
+          setDropoff(tutorial.data ?? []);
           setOps(health.data ?? []);
           setPayments(billing.error ? null : billing.data);
         }
@@ -98,6 +103,13 @@ export default function ProductDashboard() {
           </ThemedText>
         );
       })}
+      <ThemedText>Primo tutorial · esito dopo 7 giorni, tutte le piattaforme e versioni</ThemedText>
+      {dropoff.length === 0 && <ThemedText>Dati insufficienti</ThemedText>}
+      {dropoff.map((row) => (
+        <ThemedText key={row.step}>
+          Passo {row.step} · {row.base} utenti · {row.skips} salti espliciti · {row.abandoned} abbandoni
+        </ThemedText>
+      ))}
       <ThemedText>
         Pagamenti confermati, inclusi rinnovi (tutti gli account) · {payments ?? 'Dati non disponibili'}
       </ThemedText>

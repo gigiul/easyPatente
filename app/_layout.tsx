@@ -1,4 +1,4 @@
-import { syncProduct, track } from '@/lib/productAnalytics';
+import { campaignAtEntry, syncProduct, track } from '@/lib/productAnalytics';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -129,7 +129,8 @@ export default function RootLayout() {
       if (!inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
         if(['/quiz','/examQuiz','/premiumReturn','/studyModule'].includes(pathname))
           destination.current={pathname,params} as Href;
-        router.replace('/login');
+        const campaign = campaignAtEntry();
+        router.replace(campaign ? { pathname: '/login', params: { utm_source: campaign } } : '/login');
       }
     }
   }, [session, loading, segments]);
@@ -186,6 +187,7 @@ export default function RootLayout() {
       </Head>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="signup" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
