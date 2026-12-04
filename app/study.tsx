@@ -1,3 +1,5 @@
+import {PremiumExposure} from '@/components/PremiumExposure';
+import { openPremium } from '@/lib/premium';
 import { StudyFilterToggle } from '@/components/study/StudyFilterToggle';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -18,7 +20,7 @@ export default function StudyScreen() {
   const router = useRouter();
   const { answerFilter } = useLocalSearchParams<{ answerFilter?: string }>();
   const { categories, hardCategories, loading } = useCategories();
-  const { isPremium } = usePremiumStatus();
+  const { isPremium, loading: checkingPremium } = usePremiumStatus();
   const [filter, setFilter] = useState<AnswerFilter>(answerFilter === 'false' ? 'false' : 'true');
 
   useEffect(() => {
@@ -33,7 +35,8 @@ export default function StudyScreen() {
   const allCategories = [...categories, ...hardCategories];
 
   const handleCategoryPress = (category: Category) => {
-    if (category.is_premium && !isPremium) return;
+    if(category.is_premium&&checkingPremium)return;
+    if(category.is_premium&&!isPremium){openPremium('study_category');return;}
 
     router.push({
       pathname: '/quizBatch',
@@ -87,6 +90,7 @@ export default function StudyScreen() {
                 ]}
                 onPress={() => handleCategoryPress(category)}
               >
+                {locked && !checkingPremium && <PremiumExposure origin="study_category"/>}
                 <View style={[styles.categoryIcon, { backgroundColor: borderColor }]}>
                   <Ionicons name={category.icon_url as any} size={24} color={iconColor} />
                 </View>

@@ -1,3 +1,4 @@
+import {useSubscription} from '@/hooks/useSubscription';
 import { AnswerBar } from '@/components/quiz/AnswerBar';
 import { AnsweredSection } from '@/components/quiz/AnsweredSection';
 import { QuestionCard } from '@/components/quiz/QuestionCard';
@@ -54,6 +55,7 @@ export default function QuizScreen() {
 
   const explanationEnabled = useFeatureFlagsStore((state) => state.flags.explanation);
   const chatExplanationEnabled = useFeatureFlagsStore((state) => state.flags.chat_explanation);
+  const {status:billing}=useSubscription();
   const profile = useUserProfileStore((state) => state.user);
 
   // Prevent screenshots (no-op on web via hook wrapper)
@@ -197,7 +199,7 @@ export default function QuizScreen() {
             questionIsCorrect={!!question?.is_correct}
             explanationEnabled={explanationEnabled}
             chatExplanationEnabled={chatExplanationEnabled}
-            showChatAI={!!profile?.has_ai}
+            showChatAI={billing?.ai_allowed??!!profile?.has_ai}
             onAskAI={handleAskAIChat}
             explanation={explanation}
             explanationLoading={explanations.isLoading(question)}
