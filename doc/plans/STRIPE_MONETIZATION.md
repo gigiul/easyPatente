@@ -80,3 +80,5 @@ Le quattro migrazioni sono installate in Dev. La prova SQL combinata usa un acco
 Con Chrome e il bundle Expo web collegato a Dev sono stati verificati rifiuto pre-login senza invii, consenso, login, tutti e quattro i passi del tutorial, avvio del modulo reale, invio delle 30 risposte e revoca. L'account di prova è stato eliminato. Il pagamento hosted e i webhook generati da Stripe richiedono ancora i secret e i prezzi Stripe Test Mode. Il flag premium_checkout è disattivato.
 
 Sull’APK diretto collegato a Dev, un secondo account sintetico ha rifiutato la raccolta, completato i quattro passi della demo e scelto la Home. La verifica sul database ha trovato il tutorial completato, zero eventi prodotto e zero tentativi reali. Anche questo account è stato eliminato.
+
+Chrome ha installato la PWA dal manifest dell'export statico. Nella finestra standalone il rifiuto delle statistiche ha aggiornato la preferenza con zero richieste al collector. I metadati di installazione vengono serviti anche prima del caricamento della sessione.
