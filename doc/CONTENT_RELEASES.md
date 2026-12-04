@@ -70,3 +70,7 @@ v4: per un futuro rilascio servono nuovi backup e nuove invarianti approvate.
 Le variabili legacy dei provider locali possono restare inattive: la parità
 verificata riguarda Gemini e Cloudflare effettivamente selezionati. Le URL e
 le credenziali restano specifiche di ciascun progetto.
+
+### Tracking, tutorial e pagamenti
+
+Nei rilasci successivi alla v4, escludere dagli snapshot di contenuto gli schemi `product_private`, `onboarding_private` e `billing_private`. Contengono consensi, amministratori, eventi, stato del tutorial e dati di acquisto propri di ciascun ambiente. Le modifiche allo schema passano attraverso le migrazioni dell'app. Prima di usare un esportatore storico, escludere da confronto e promozione le righe `product_analytics`, `operational_metrics`, `onboarding_v1` e `premium_checkout` di `feature_flags`. Abilitare questi flag secondo il rollout del singolo ambiente.

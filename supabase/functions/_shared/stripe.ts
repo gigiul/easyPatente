@@ -71,6 +71,9 @@ export async function chargeState(api: Stripe, charge: Stripe.Charge) {
   }
   return { charge: charge.id, blocked, partial: !charge.refunded && charge.amount_refunded > 0 };
 }
+export function failedPayment(status?: Stripe.PaymentIntent.Status) {
+  return status === 'canceled' || status === 'requires_payment_method';
+}
 export async function syncOrder(uid: string, order: Order, event: string) {
   const api = stripe();
   order = await command('sync_start', uid, { order: order.id });
@@ -94,9 +97,16 @@ export async function syncOrder(uid: string, order: Order, event: string) {
   }
   if (session.status !== 'complete') return;
   if (order.plan === 'six_month_pass') {
-    if (session.payment_status !== 'paid') return;
-    const intent = session.payment_intent as Stripe.PaymentIntent,
-      charge = intent.latest_charge as Stripe.Charge;
+    const intent = session.payment_intent as Stripe.PaymentIntent | null;
+    if (session.payment_status !== 'paid') {
+      if (failedPayment(intent?.status)) {
+        await command('expire', uid, { order: order.id });
+        return 'expired';
+      }
+      return;
+    }
+    if (!intent) throw Error('invalid_payment');
+    const charge = intent.latest_charge as Stripe.Charge;
     if (
       !charge?.paid ||
       charge.amount_captured !== 5000 ||

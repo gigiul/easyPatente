@@ -67,7 +67,7 @@ Un utente Free che incontra una categoria bloccata deve capire cosa può sblocca
 
 ### Configurazione e riconciliazione
 
-Richieste Edge: STRIPE_SECRET_KEY, STRIPE_PRICE_MONTHLY, STRIPE_PRICE_PASS, STRIPE_WEBHOOK_SECRET, BILLING_SITE_ORIGINS (origini HTTPS separate da virgole, prima origine come fallback APK) e BILLING_RECONCILE_SECRET. Usare un account Stripe dedicato e configurare prezzi in EUR senza coupon o proratazioni. Il portale consente disdetta a termine e aggiornamento metodo di pagamento. API 2024-06-20. Sottoscrivere eventi checkout.session.completed/async_payment_succeeded/expired, invoice.paid/payment_failed, customer.subscription.updated/deleted, charge.refunded e charge.dispute.created/closed. Impostare premium_checkout dopo il collaudo con chiavi di test. Non attivare pagamenti live con il webhook di test.
+Richieste Edge: STRIPE_SECRET_KEY, STRIPE_PRICE_MONTHLY, STRIPE_PRICE_PASS, STRIPE_WEBHOOK_SECRET, BILLING_SITE_ORIGINS (origini HTTPS separate da virgole, prima origine come fallback APK) e BILLING_RECONCILE_SECRET. Usare un account Stripe dedicato e configurare prezzi in EUR senza coupon o proratazioni. Il portale consente disdetta a termine e aggiornamento metodo di pagamento. API 2024-06-20. Sottoscrivere eventi checkout.session.completed/async_payment_succeeded/async_payment_failed/expired, invoice.paid/payment_failed, customer.subscription.updated/deleted, charge.refunded e charge.dispute.created/closed. Impostare premium_checkout dopo il collaudo con chiavi di test. Non attivare pagamenti live con il webhook di test.
 
 Il comando node scripts/reconcile-billing.mjs legge BILLING_RECONCILE_URL e BILLING_RECONCILE_SECRET dall'ambiente del gestore. Programmarlo ogni giorno su un runner già disponibile e verificare conteggio e codice di uscita. Le build dirette richiedono EXPO_PUBLIC_DISTRIBUTION=direct_apk al build.
 
@@ -75,6 +75,8 @@ Il job SQL billing-reconcile completa una scansione al giorno, a pagine di dieci
 
 ### Collaudo Dev del 4 dicembre 2026
 
-Le tre migrazioni sono installate in Dev. La prova SQL combinata usa un account sintetico e va eseguita avvolgendo *l'intero* file tests/product-release.sql fra BEGIN e ROLLBACK. Copre deduplica eventi e ordini, revoca, stato terminale onboarding, pass, rimborso, mensile, tolleranza, contestazione, concorrenza, diritti manuali e autorizzazione della dashboard.
+Le quattro migrazioni sono installate in Dev. La prova SQL combinata usa un account sintetico e va eseguita avvolgendo *l'intero* file tests/product-release.sql fra BEGIN e ROLLBACK. Copre deduplica eventi e ordini, revoca, stato terminale onboarding, pass, rimborso, mensile, tolleranza, contestazione, concorrenza, diritti manuali e autorizzazione della dashboard.
 
 Con Chrome e il bundle Expo web collegato a Dev sono stati verificati rifiuto pre-login senza invii, consenso, login, tutti e quattro i passi del tutorial, avvio del modulo reale, invio delle 30 risposte e revoca. L'account di prova è stato eliminato. Il pagamento hosted e i webhook generati da Stripe richiedono ancora i secret e i prezzi Stripe Test Mode. Il flag premium_checkout è disattivato.
+
+Sull’APK diretto collegato a Dev, un secondo account sintetico ha rifiutato la raccolta, completato i quattro passi della demo e scelto la Home. La verifica sul database ha trovato il tutorial completato, zero eventi prodotto e zero tentativi reali. Anche questo account è stato eliminato.

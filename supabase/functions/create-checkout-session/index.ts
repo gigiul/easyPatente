@@ -33,7 +33,12 @@ Deno.serve(
         const session = await recoverSession(api, order, uid, customer);
         await command('session', uid, { order: order.id, session: session.id });
         if (session.status === 'complete') {
-          await syncOrder(uid, { ...order, session_id: session.id, customer }, 'return:' + session.id);
+          const result = await syncOrder(
+            uid,
+            { ...order, session_id: session.id, customer },
+            'return:' + session.id,
+          );
+          if (result === 'expired') continue;
           throw Error('pending');
         }
         if (session.status === 'expired' || order.plan !== plan) {
