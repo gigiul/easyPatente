@@ -1,4 +1,5 @@
 {
+  "tutorial": {"progress":"Passo {{step}} di 4","title1":"La prima esercitazione","title2":"Prova una domanda","title3":"Leggi la spiegazione","title4":"Pronto per un modulo?","intro":"Impara a rispondere con un esempio di prova.","example":"Esempio","question":"Con il semaforo rosso bisogna fermarsi.","true":"Vero","false":"Falso","correct":"Risposta corretta.","incorrect":"La risposta corretta è Vero.","explain":"Mostra spiegazione","reason":"Il rosso impone di fermarsi prima della linea di arresto.","start":"Inizia","next":"Continua","module":"Inizia il primo modulo","home":"Vai alla Home","back":"Indietro","skip":"Salta","replay":"Rivedi il tutorial","fallback":"Scegli un modulo dalla Home."},
   "tracking": {"notice":"Con il tuo consenso misuriamo provenienza, uso ed errori. Conserviamo gli eventi per 30 giorni. Puoi revocare da Privacy.","accept":"Accetta statistiche","refuse":"Rifiuta statistiche","accepted":"Statistiche attive","refused":"Statistiche disattivate","retry":"Verifica la connessione e riprova."},
   "study": {
     "title": "Studio",
