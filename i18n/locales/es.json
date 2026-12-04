@@ -1,4 +1,5 @@
 {
+  "tracking": {"notice":"Con tu consentimiento medimos el origen, el uso y los errores. Conservamos los eventos 30 días. Puedes retirar tu consentimiento en Privacidad.","accept":"Aceptar estadísticas","refuse":"Rechazar estadísticas","accepted":"Estadísticas activadas","refused":"Estadísticas desactivadas","retry":"Comprueba tu conexión."},
   "study": {
     "title": "Estudio",
     "subtitle": "Repasa todas las preguntas separadas entre respuestas verdaderas y falsas, por categoría y módulo.",

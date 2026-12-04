@@ -23,7 +23,7 @@ const GEMINI_RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 async function geminiFetch(model: string, body: string): Promise<Response> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   let lastRes: Response | null = null;
-  let lastErr: string = "";
+
   for (let attempt = 1; attempt <= GEMINI_MAX_ATTEMPTS; attempt++) {
     try {
       const res = await fetch(url, {
@@ -33,11 +33,10 @@ async function geminiFetch(model: string, body: string): Promise<Response> {
       });
       if (res.ok) return res;
 
-      lastRes = res.clone();
-      lastErr = await res.text();
+      lastRes = res;
+      await res.body?.cancel();
       if (!GEMINI_RETRYABLE_STATUS.has(res.status)) break;
-    } catch (e) {
-      lastErr = String(e);
+    } catch {
       if (attempt === GEMINI_MAX_ATTEMPTS) break;
     }
     if (attempt < GEMINI_MAX_ATTEMPTS) {
@@ -45,8 +44,8 @@ async function geminiFetch(model: string, body: string): Promise<Response> {
     }
   }
   const status = lastRes ? lastRes.status : 0;
-  console.error(`Gemini error [${status}]: ${lastErr}`);
-  throw new Error(`Gemini API unavailable (HTTP ${status}): ${lastErr.slice(0, 300)}`);
+  console.error(`Gemini error [${status}]`);
+  throw new Error(`Gemini API unavailable (HTTP ${status})`);
 }
 
 // Gemma/Flash may return reasoning parts flagged `thought: true`; the actual
@@ -134,7 +133,7 @@ async function lmstudioText(systemPrompt: string, messages: { role: string; cont
     }),
   });
   if (!res.ok) {
-    console.error(`LM Studio error: ${await res.text()}`);
+    console.error(`LM Studio error: ${res.status}`);
     throw new Error("LLM service unavailable");
   }
   const data = await res.json();

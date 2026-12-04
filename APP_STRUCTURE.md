@@ -10,3 +10,5 @@ documentato nella sezione Selezione Quiz Batch; la correzione locale richiede il
 rilascio del client per raggiungere le versioni già distribuite.
 
 Branch e responsabilità dei tre progetti: [doc/REPOSITORY_WORKFLOW.md](doc/REPOSITORY_WORKFLOW.md).
+
+La raccolta facoltativa usa product-events e product_private. La dashboard web /productDashboard richiede membership privata. Eventi e diritti di revoca sono descritti in [Tracking](doc/plans/TRACKING_AND_OBSERVABILITY.md).

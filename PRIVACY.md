@@ -82,9 +82,15 @@ Adottiamo misure tecniche e organizzative adeguate al rischio: crittografia TLS/
 ---
 
 ### 10. Cookie e Tecnologie Locali
-La versione web del servizio utilizza esclusivamente tecnologie di archiviazione locale (localStorage) necessarie al mantenimento della sessione di accesso e alle preferenze. Non vengono utilizzati cookie di tracciamento, cookie pubblicitari o strumenti di profilazione.
+La versione web del servizio utilizza tecnologie di archiviazione locale (localStorage) necessarie al mantenimento della sessione di accesso e alle preferenze. Non vengono utilizzati cookie di tracciamento, cookie pubblicitari o strumenti di profilazione.
 
 ---
 
-### 11. Aggiornamenti
+### Statistiche facoltative
+
+Con il consenso misuriamo provenienza, uso delle funzioni e conversione tramite Supabase. Dopo la scelta viene salvato un token pseudonimo. Gli eventi si conservano per 30 giorni. Puoi rifiutare e revocare dalla pagina Privacy anche prima della registrazione. Alla revoca cancelliamo gli eventi associabili. La scelta non condiziona l’accesso al servizio.
+
+## 11. Aggiornamenti
 Eventuali modifiche alla presente informativa saranno pubblicate all'interno dell'applicazione e su questa pagina con indicazione della data di aggiornamento.
+
+I fornitori infrastrutturali Supabase e Vercel possono trattare log tecnici per erogazione e sicurezza, secondo la configurazione dei rispettivi progetti. La diagnostica operativa dell'app registra conteggi per ora, operazione, stato e fascia di latenza per 30 giorni. I report di prodotto giornalieri a gruppi di almeno cinque persone possono essere conservati fino a dodici mesi. Puoi chiedere accesso, esportazione o cancellazione attraverso i recapiti del titolare indicati sopra.

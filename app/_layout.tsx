@@ -1,3 +1,4 @@
+import { campaignAtEntry, syncProduct, track } from '@/lib/productAnalytics';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -27,6 +28,16 @@ export default function RootLayout() {
   const userProfile = useUserProfileStore((state) => state.user);
   const languages = useLanguagesStore((state) => state.languages);
   const { setSecondaryLanguagePreference } = useLanguage();
+
+  useEffect(() => {
+    if (!loading) void syncProduct(session?.user.id ?? null);
+  }, [loading,session?.user.id]);
+  const route=segments.join('/');
+  useEffect(() => {
+    const features = {study:'study',studyModule:'study',statistics:'statistics','(tabs)/chat':'chat'} as const;
+    const feature=features[route as keyof typeof features];
+    if(feature) track('feature_opened',{feature});
+  }, [route]);
 
   // Per-subdomain meta (web); null → generic values (also during prerender)
   const site = getSiteConfig();
@@ -102,7 +113,8 @@ export default function RootLayout() {
       }
     } else {
       if (!inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
-        router.replace('/login');
+        const campaign = campaignAtEntry();
+        router.replace(campaign ? { pathname: '/login', params: { utm_source: campaign } } : '/login');
       }
     }
   }, [session, loading, segments]);
@@ -177,3 +189,5 @@ export default function RootLayout() {
     </>
   );
 }
+
+export {ProductErrorBoundary as ErrorBoundary} from '@/components/ProductErrorBoundary';

@@ -24,8 +24,7 @@ async function generateEmbeddingCloudflare(text: string): Promise<number[]> {
     }
   );
   if (!res.ok) {
-    const err = await res.text();
-    console.error(`Cloudflare embedding error: ${err}`);
+    console.error(`Cloudflare embedding error: ${res.status}`);
     throw new Error("Cloudflare embedding failed");
   }
   const data = await res.json();
@@ -39,8 +38,7 @@ async function generateEmbeddingLMStudio(text: string): Promise<number[]> {
     body: JSON.stringify({ model: EMBEDDING_MODEL, input: text }),
   });
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Embedding failed: ${res.status} ${err}`);
+    throw new Error(`Embedding failed: ${res.status} ${res.status}`);
   }
   const data = await res.json();
   return data.data[0].embedding;
