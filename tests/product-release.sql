@@ -29,3 +29,35 @@ begin
  if has_function_privilege('authenticated','public.billing_command(text,uuid,jsonb)','execute') or
  has_function_privilege('anon','public.product_ingest(text,uuid,text,jsonb)','execute') then raise exception 'acl';end if;
 end $$;
+
+-- Monthly renewal, grace, charge dispute and the independent manual entitlement.
+do $$
+declare uid uuid:=gen_random_uuid(); oid uuid; p jsonb; sid text; latest_generation int; snapshot jsonb;
+begin
+ insert into auth.users(id,email,created_at) values(uid,uid::text||'@gmail.com',clock_timestamp());
+ perform set_config('request.jwt.claim.sub',uid::text,true);
+ oid:=(public.billing_command('open',uid,'{"plan":"monthly","origin":"chat","site":"https://example.test"}')->>'id')::uuid;
+ sid:='sub_fixture_'||uid;
+ p:=jsonb_build_object('order',oid,'generation',0,'payment','in_fixture_'||uid,'start',now()-interval '31 days','end',now()-interval '1 day','charge','ch_monthly_'||uid,'partial',false,'blocked',false);
+ perform public.billing_command('apply',uid,p||jsonb_build_object('event','inv_'||uid));
+ if public.is_premium() then raise exception 'expired period';end if;
+ perform public.billing_command('apply',uid,jsonb_build_object('order',oid,'generation',0,'event','overdue_'||uid,'status','past_due','subscription',sid));
+ if not public.is_premium() then raise exception 'grace';end if;
+ perform public.billing_command('apply',uid,p||jsonb_build_object('event','dispute_'||uid,'blocked',true));
+ if public.is_premium() then raise exception 'dispute';end if;
+ update public.profiles set is_premium=true,has_ai=false where id=uid;
+ if not public.is_premium() or (public.my_premium_status()->>'ai_allowed')::boolean then raise exception 'manual premium only';end if;
+ latest_generation:=(public.billing_command('sync_start',uid,jsonb_build_object('order',oid))->>'generation')::int;
+ begin
+   perform public.billing_command('apply',uid,p||jsonb_build_object('event','late_'||uid));
+   raise exception 'old snapshot accepted';
+ exception when others then if sqlerrm<>'stale_snapshot' then raise;end if;end;
+ perform public.billing_command('apply',uid,p||jsonb_build_object('generation',latest_generation,'event','won_'||uid));
+ if not (public.my_premium_status()->>'ai_allowed')::boolean then raise exception 'won dispute in grace';end if;
+ begin
+   perform public.product_dashboard(7);raise exception 'dashboard accessible to ordinary account';
+ exception when others then if sqlerrm<>'forbidden' then raise;end if;end;
+ insert into product_private.admins values(uid);
+ snapshot:=public.product_dashboard(7);
+ if jsonb_typeof(snapshot->'metrics')<>'array' then raise exception 'dashboard data';end if;
+end $$;

@@ -72,3 +72,9 @@ Richieste Edge: STRIPE_SECRET_KEY, STRIPE_PRICE_MONTHLY, STRIPE_PRICE_PASS, STRI
 Il comando node scripts/reconcile-billing.mjs legge BILLING_RECONCILE_URL e BILLING_RECONCILE_SECRET dall'ambiente del gestore. Programmarlo ogni giorno su un runner già disponibile e verificare conteggio e codice di uscita. Le build dirette richiedono EXPO_PUBLIC_DISTRIBUTION=direct_apk al build.
 
 Il job SQL billing-reconcile completa una scansione al giorno, a pagine di dieci ordini. Per abilitarlo configurare in Vault billing_reconcile_url (URL completo della funzione nell'ambiente) e billing_reconcile_secret (stesso valore del secret Edge BILLING_RECONCILE_SECRET). Senza questi due valori il job termina senza effettuare chiamate. Il comando manuale usa lo stesso endpoint. Per una build APK diretta usare il profilo EAS direct_apk.
+
+### Collaudo Dev del 4 dicembre 2026
+
+Le tre migrazioni sono installate in Dev. La prova SQL combinata usa un account sintetico e va eseguita avvolgendo *l'intero* file tests/product-release.sql fra BEGIN e ROLLBACK. Copre deduplica eventi e ordini, revoca, stato terminale onboarding, pass, rimborso, mensile, tolleranza, contestazione, concorrenza, diritti manuali e autorizzazione della dashboard.
+
+Con Chrome e il bundle Expo web collegato a Dev sono stati verificati rifiuto pre-login senza invii, consenso, login, tutti e quattro i passi del tutorial, avvio del modulo reale, invio delle 30 risposte e revoca. L'account di prova è stato eliminato. Il pagamento hosted e i webhook generati da Stripe richiedono ancora i secret e i prezzi Stripe Test Mode. Il flag premium_checkout è disattivato.
