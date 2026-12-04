@@ -82,3 +82,16 @@ Con Chrome e il bundle Expo web collegato a Dev sono stati verificati rifiuto pr
 Sull’APK diretto collegato a Dev, un secondo account sintetico ha rifiutato la raccolta, completato i quattro passi della demo e scelto la Home. La verifica sul database ha trovato il tutorial completato, zero eventi prodotto e zero tentativi reali. Anche questo account è stato eliminato.
 
 Chrome ha installato la PWA dal manifest dell'export statico. Nella finestra standalone il rifiuto delle statistiche ha aggiornato la preferenza con zero richieste al collector. I metadati di installazione vengono serviti anche prima del caricamento della sessione.
+
+### Stato del rilascio Dev e passi del gestore
+
+Il backend Dev include cinque migrazioni e nove funzioni Edge. `product_analytics`, `operational_metrics` e `onboarding_v1` sono attivi; `premium_checkout` è spento. Il client completo viene pubblicato come preview Vercel del branch `codex/stripe-monetization`. Le PR #3, #4 e #5 sono ancora in bozza; l'integrazione nel branch `development` deve ancora avvenire in quest'ordine. La preview include tutte e tre le implementazioni ed è già utilizzabile per il collaudo. `vercel.json` abilita gli URL diretti delle route statiche.
+
+1. Testare consenso e dashboard secondo TRACKING_AND_OBSERVABILITY, poi tutorial secondo ONBOARDING_AND_ACTIVATION. Per l'amministratore esistente usare il replay del tutorial; l'avvio automatico richiede un nuovo account.
+2. Verificare le CTA da account Free in Home, Studio, Profilo e Chat. I prezzi attesi sono 10 €/mese con rinnovo e 50 € per sei mesi senza rinnovo. Finché il flag vendite è spento, l'acquisto è indisponibile.
+3. Configurare Stripe in Test Mode: creare un prezzo ricorrente mensile EUR da 10 € e uno una tantum EUR da 50 €. Inserire nei secret Supabase Dev `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_PASS` e `STRIPE_WEBHOOK_SECRET`. Conservare i valori nei secret, senza inserirli nei documenti o in chat.
+4. Configurare `BILLING_SITE_ORIGINS` con le origini HTTPS effettivamente usate per il test. Creare il webhook Test Mode sull'endpoint Dev `/functions/v1/stripe-webhook`, sottoscrivendo gli eventi elencati sopra, e configurare il portale cliente per disdetta a termine e aggiornamento metodo di pagamento.
+5. Configurare `BILLING_RECONCILE_SECRET` e i valori Vault `billing_reconcile_url` e `billing_reconcile_secret` per il job. Configurare il comportamento di ritorno dell'APK usando un'origine HTTPS stabile autorizzata.
+6. Dopo questi controlli abilitare `premium_checkout` esclusivamente su Dev e collaudare un mensile dal web e un pass dall'APK. Verificare doppio tap, browser chiuso dopo il pagamento, ritorno il giorno dopo, sblocco dello stesso account, disdetta, rimborso, rinnovo fallito e recuperato. Ripetere un acquisto con consenso rifiutato: diritto attivo e contabilità presente, funnel individuale assente.
+
+L'account amministratore abilitato alla dashboard può avere diritti manuali preesistenti. Usare un account Free sintetico per verificare le CTA e il pagamento. Le chiavi Stripe non erano disponibili durante il collaudo iniziale, quindi il percorso di pagamento con Stripe e i webhook esterni restano da verificare. I test SQL e i test simulati del contratto sono già passati.

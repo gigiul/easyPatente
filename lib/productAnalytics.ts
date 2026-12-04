@@ -9,7 +9,8 @@ type Choice = 'accepted' | 'refused';
 type Saved = { choice: Choice; account: string | null; token?: string; expires?: number; pending?: boolean };
 type Item = { id: string; name: EventName; properties: object; platform: string; release: string };
 const key = '@product-consent-v1';
-export const productAvailable = process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS === 'true';
+export const productAvailable = process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS === 'true' ||
+  Constants.expoConfig?.extra?.productAnalyticsEnabled === true;
 let saved: Saved | null = null,
   ready = false,
   epoch = 0;
