@@ -175,11 +175,46 @@ export function track<K extends EventName>(name: K, properties: Properties<K>, i
   });
   if (!timer) timer = setTimeout(flush, 250);
 }
-export function reportOperation(operation: Properties<'operation_result'>['operation'], success: boolean) {
+type Operation = Properties<'operation_result'>['operation'];
+type ErrorCode = Properties<'operation_result'>['code'];
+export async function observeRequest<T extends { error: unknown; status?: number }>(
+  operation: Operation,
+  run: () => PromiseLike<T>,
+): Promise<T> {
+  const started = Date.now();
+  try {
+    const result = await run();
+    const status = result.status ?? (result.error as { status?: number } | null)?.status;
+    const code: ErrorCode =
+      status === 401 || status === 403
+        ? 'unauthorized'
+        : status === 429
+          ? 'rate_limit'
+          : status === 0
+            ? 'network'
+            : status && status >= 500
+              ? 'provider'
+              : status && status >= 400
+                ? 'invalid'
+                : 'unexpected';
+    reportOperation(operation, !result.error, started, code);
+    return result;
+  } catch (error) {
+    reportOperation(operation, false, started, error instanceof TypeError ? 'network' : 'unexpected');
+    throw error;
+  }
+}
+export function reportOperation(
+  operation: Operation,
+  success: boolean,
+  started?: number,
+  failure: ErrorCode = 'unexpected',
+) {
+  const elapsed = started === undefined ? undefined : Date.now() - started;
   track('operation_result', {
     operation,
     result: success ? 'success' : 'failure',
-    code: success ? 'ok' : 'unexpected',
-    latency: 'unknown',
+    code: success ? 'ok' : failure,
+    latency: elapsed === undefined ? 'unknown' : elapsed < 1000 ? 'lt1s' : elapsed < 5000 ? 'lt5s' : 'gte5s',
   });
 }
