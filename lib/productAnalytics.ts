@@ -6,73 +6,174 @@ import { storage } from './storage';
 import type { EventName, Properties } from '../supabase/functions/_shared/eventCatalog';
 
 type Choice = 'accepted' | 'refused';
-type Saved = { choice: Choice; account: string|null; token?: string; pending?: boolean };
-type Item = {id:string; name:EventName; properties:object; platform:string; release:string};
-const key='@product-consent-v1';
-export const productAvailable=process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS==='true';
-let saved:Saved|null=null, ready=false, epoch=0;
-let queue:Item[]=[];
-let timer:ReturnType<typeof setTimeout>|undefined;
-let serial:Promise<unknown>=Promise.resolve();
-const watchers=new Set<()=>void>();
-export const subscribeChoice=(fn:()=>void)=>{watchers.add(fn);return ()=>{watchers.delete(fn);};};
-export const currentChoice=()=>saved?.choice??null;
-function changed(){watchers.forEach(fn=>fn());}
-function exclusive<T>(fn:()=>Promise<T>){const next=serial.then(fn,fn); serial=next.catch(()=>{});return next;}
-function halt(){ready=false;epoch++;queue=[];clearTimeout(timer);timer=undefined;}
-async function remember(value:Saved|null){saved=value;changed();if(value)await storage.set(key,JSON.stringify(value));else await storage.delete(key);}
-async function call(action:string, token?:string, batch?:Item[]){
-  const {data,error}=await supabase.functions.invoke('product-events',{body:{v:1,action,token,batch}});
-  if(error)throw error;
-  return data as {allowed?:boolean;token?:string};
+type Saved = { choice: Choice; account: string | null; token?: string; expires?: number; pending?: boolean };
+type Item = { id: string; name: EventName; properties: object; platform: string; release: string };
+const key = '@product-consent-v1';
+export const productAvailable = process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS === 'true';
+let saved: Saved | null = null,
+  ready = false,
+  epoch = 0;
+let queue: Item[] = [];
+let timer: ReturnType<typeof setTimeout> | undefined;
+let serial: Promise<unknown> = Promise.resolve();
+const watchers = new Set<() => void>();
+export const subscribeChoice = (fn: () => void) => {
+  watchers.add(fn);
+  return () => {
+    watchers.delete(fn);
+  };
+};
+export const currentChoice = () => saved?.choice ?? null;
+function changed() {
+  watchers.forEach((fn) => fn());
 }
-export function syncProduct(account:string|null){
+function exclusive<T>(fn: () => Promise<T>) {
+  const next = serial.then(fn, fn);
+  serial = next.catch(() => {});
+  return next;
+}
+function halt() {
+  ready = false;
+  epoch++;
+  queue = [];
+  clearTimeout(timer);
+  timer = undefined;
+}
+async function remember(value: Saved | null) {
+  saved = value;
+  changed();
+  if (value) await storage.set(key, JSON.stringify(value));
+  else await storage.delete(key);
+}
+async function call(action: string, token?: string, batch?: Item[]) {
+  const { data, error } = await supabase.functions.invoke('product-events', {
+    body: { v: 1, action, token, batch },
+  });
+  if (error) throw error;
+  return data as { allowed?: boolean; token?: string };
+}
+export function syncProduct(account: string | null) {
   halt();
-  return exclusive(async()=>{
-    const raw=await storage.get(key); saved=raw?JSON.parse(raw):null; changed();
-    if(saved?.account && saved.account!==account){await remember(null);return;}
-    if(saved?.pending){await call('revoke',saved.token);await remember({choice:'refused',account});return;}
-    if(!productAvailable || saved?.choice==='refused')return;
-    if(account && (!saved || saved.account!==account)){
-      const remote=await call('status');
-      if(remote.allowed===false){if(saved?.token)await call('revoke',saved.token);await remember({choice:'refused',account});return;}
-      if(!saved && remote.allowed!==true)return;
-      const response=await call(saved?.token?'link':'accept',saved?.token);
-      if(!response.token){await remember({choice:'refused',account});return;}
-      await remember({choice:'accepted',account,token:response.token});
+  return exclusive(async () => {
+    const raw = await storage.get(key);
+    saved = raw ? JSON.parse(raw) : null;
+    changed();
+    if (saved?.account && saved.account !== account) {
+      if (saved.pending) await storage.set(key + '/revoke/' + saved.account, '1');
+      await remember(null);
     }
-    ready=!!saved?.token;
-  }).catch(()=>{ready=false;});
-}
-export function chooseProduct(yes:boolean){
-  halt();return exclusive(async()=>{
-    const {data}=await supabase.auth.getSession(); const account=data.session?.user.id??null;
-    if(!yes){
-      const token=saved?.token; const remote=!!token||!!account;
-      await remember({choice:'refused',account,token,pending:remote});
-      if(remote){await call('revoke',token);await remember({choice:'refused',account});}
+    const outstanding = account && (await storage.get(key + '/revoke/' + account));
+    if (outstanding || saved?.pending || (account && saved?.choice === 'refused' && !saved.account)) {
+      await call('revoke', saved?.token);
+      if (account) await storage.delete(key + '/revoke/' + account);
+      await remember({ choice: 'refused', account });
       return;
     }
-    const response=await call('accept',saved?.token);
-    if(!response.token)throw Error('consent');
-    await remember({choice:'accepted',account,token:response.token});ready=true;
-    if(!account){
-      const source=Platform.OS==='web'&&typeof window!=='undefined'?new URLSearchParams(window.location.search).get('utm_source'):null;
-      track('landing_viewed',{campaign:source==='school'||source==='social'||source==='search'?source:source?'other':'unknown'});
+    if (!productAvailable || saved?.choice === 'refused') return;
+    if (account) {
+      const { data: remote, error } = await supabase.rpc('my_product_preference');
+      if (error) throw error;
+      if (remote === false) {
+        if (saved?.token && !saved.account) await call('revoke', saved.token);
+        await remember({ choice: 'refused', account });
+        return;
+      }
+      if (!saved && remote !== true) return;
+      if (saved?.account !== account || !saved.expires || saved.expires < Date.now()) {
+        const link = saved?.token && !saved.account && (saved.expires ?? 0) > Date.now();
+        const response = await call(link ? 'link' : 'accept', link ? saved?.token : undefined);
+        if (!response.token) {
+          await remember({ choice: 'refused', account });
+          return;
+        }
+        await remember({
+          choice: 'accepted',
+          account,
+          token: response.token,
+          expires: Date.now() + 7 * 86400000,
+        });
+      }
+    } else if (saved?.choice === 'accepted' && (saved.expires ?? 0) <= Date.now()) {
+      await call('revoke', saved.token);
+      await remember(null);
+      return;
+    }
+    ready = !!saved?.token;
+  }).catch(() => {
+    ready = false;
+  });
+}
+export function chooseProduct(yes: boolean) {
+  halt();
+  return exclusive(async () => {
+    const { data } = await supabase.auth.getSession();
+    const account = data.session?.user.id ?? null;
+    if (!yes) {
+      const token = saved?.token;
+      const remote = !!token || !!account;
+      await remember({ choice: 'refused', account, token, pending: remote });
+      if (remote) {
+        await call('revoke', token);
+        await remember({ choice: 'refused', account });
+      }
+      return;
+    }
+    const response = await call('accept', saved?.token);
+    if (!response.token) throw Error('consent');
+    await remember({
+      choice: 'accepted',
+      account,
+      token: response.token,
+      expires: Date.now() + 7 * 86400000,
+    });
+    ready = true;
+    if (!account) {
+      const source =
+        Platform.OS === 'web' && typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('utm_source')
+          : null;
+      track('landing_viewed', {
+        campaign:
+          source === 'school' || source === 'social' || source === 'search'
+            ? source
+            : source
+              ? 'other'
+              : 'unknown',
+      });
     }
   });
 }
-async function flush(){
-  timer=undefined;const token=saved?.token;if(!ready||!token)return;
-  const batch=queue.splice(0,20), generation=epoch;
-  if(batch.length){try{await call('batch',token,batch);}catch{if(generation===epoch && ready)await call('batch',token,batch).catch(()=>{});}}
-  if(queue.length && !timer)timer=setTimeout(flush,250);
+async function flush() {
+  timer = undefined;
+  const token = saved?.token;
+  if (!ready || !token) return;
+  const batch = queue.splice(0, 20),
+    generation = epoch;
+  if (batch.length) {
+    try {
+      await call('batch', token, batch);
+    } catch {
+      if (generation === epoch && ready) await call('batch', token, batch).catch(() => {});
+    }
+  }
+  if (queue.length && !timer) timer = setTimeout(flush, 250);
 }
-export function track<K extends EventName>(name:K,properties:Properties<K>,id?:string){
-  if(!ready||!productAvailable||queue.length>=50)return;
-  queue.push({id:id??randomUUID(),name,properties,platform:Platform.OS,release:Constants.expoConfig?.version??'0.0.0'});
-  if(!timer)timer=setTimeout(flush,250);
+export function track<K extends EventName>(name: K, properties: Properties<K>, id?: string) {
+  if (!ready || !productAvailable || queue.length >= 50) return;
+  queue.push({
+    id: id ?? randomUUID(),
+    name,
+    properties,
+    platform: Platform.OS,
+    release: Constants.expoConfig?.version ?? '0.0.0',
+  });
+  if (!timer) timer = setTimeout(flush, 250);
 }
-export function reportOperation(operation:Properties<'operation_result'>['operation'],success:boolean){
-  track('operation_result',{operation,result:success?'success':'failure',code:success?'ok':'unexpected',latency:'unknown'});
+export function reportOperation(operation: Properties<'operation_result'>['operation'], success: boolean) {
+  track('operation_result', {
+    operation,
+    result: success ? 'success' : 'failure',
+    code: success ? 'ok' : 'unexpected',
+    latency: 'unknown',
+  });
 }

@@ -188,3 +188,5 @@ export default function RootLayout() {
     </>
   );
 }
+
+export {ProductErrorBoundary as ErrorBoundary} from '@/components/ProductErrorBoundary';

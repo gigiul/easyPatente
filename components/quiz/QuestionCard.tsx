@@ -1,3 +1,4 @@
+import {reportOperation} from '@/lib/productAnalytics';
 import AppImageViewer from '@/components/AppImageViewer';
 import GifImage from '@/components/GifImage';
 import { ThemedText } from '@/components/ThemedText';
@@ -73,8 +74,8 @@ export function QuestionCard({
                 contentFit="contain"
                 playing={isPlayingGif}
                 onLoadStart={() => setIsImageLoading(true)}
-                onLoad={() => setIsImageLoading(false)}
-                onError={() => setIsImageLoading(false)}
+                onLoad={() => {setIsImageLoading(false); reportOperation('image',true);}}
+                onError={() => {setIsImageLoading(false);reportOperation('image',false);}}
               />
             ) : (
               <Image
@@ -84,8 +85,8 @@ export function QuestionCard({
                 contentFit="contain"
                 autoplay
                 onLoadStart={() => setIsImageLoading(true)}
-                onLoad={() => setIsImageLoading(false)}
-                onError={() => setIsImageLoading(false)}
+                onLoad={() => {setIsImageLoading(false); reportOperation('image',true);}}
+                onError={() => {setIsImageLoading(false);reportOperation('image',false);}}
               />
             )}
             {isGif && !isPlayingGif && (

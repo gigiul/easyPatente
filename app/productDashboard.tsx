@@ -1,24 +1,111 @@
-import {useEffect,useState} from 'react';
-import {Platform,ScrollView} from 'react-native';
-import {supabase} from '@/lib/supabase';
-import {ThemedText} from '@/components/ThemedText';
-import {ThemedButton} from '@/components/ThemedButton';
-type Report={enabled:boolean;latest:string|null;metrics:{section:string;key:string;n:number}[]};
-export default function ProductDashboard(){
- const [ops,setOps]=useState<{operation:string;total:number;failed:number;percent_failed:number}[]>([]);
- const [days,setDays]=useState(7),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(false);
- useEffect(()=>{let active=true;setReport(null);setError(false);
- setOps([]);
- if(Platform.OS==='web') void supabase.rpc('product_ops_report',{days}).then(({data})=>{if(active)setOps(data??[]);});
- if(Platform.OS==='web') void supabase.rpc('product_dashboard',{days}).then(({data,error})=>{if(active){setReport(data);setError(!!error);}});
- return ()=>{active=false;};},[days]);
- if(Platform.OS!=='web'||error)return <ThemedText>Dashboard non disponibile</ThemedText>;
- return <ScrollView contentContainerStyle={{padding:20,gap:12}}><ThemedText type="title">Metriche prodotto</ThemedText>
- <ThemedButton title={days===7?'Mostra 28 giorni':'Mostra 7 giorni'} onPress={()=>setDays(days===7?28:7)}/>
- <ThemedText>Utenti consenzienti · {days} giorni · {report?.latest??'—'}</ThemedText>
- {report&&!report.enabled&&<ThemedText>Raccolta disattivata</ThemedText>}
- {ops.map(o=><ThemedText key={o.operation}>{o.operation} · {o.failed}/{o.total} ({o.percent_failed}%)</ThemedText>)}
- {['acquisition','usage','retention','conversion','reliability'].map(section=>{
- const rows=report?.metrics.filter(row=>row.section===section)??[];
- return <ThemedText key={section}>{section}{'\n'}{rows.length?rows.map(r=>r.key+' · '+r.n).join('\n'):'Dati insufficienti'}</ThemedText>;})}</ScrollView>;
+import { useEffect, useState } from 'react';
+import { Platform, ScrollView } from 'react-native';
+import { supabase, supabaseUrl } from '@/lib/supabase';
+import { ThemedText } from '@/components/ThemedText';
+import { ThemedButton } from '@/components/ThemedButton';
+type Report = {
+  enabled: boolean;
+  latest: string | null;
+  quota_exhausted: boolean;
+  metrics: { section: string; key: string; n: number; base: number | null }[];
+};
+type Ops = { operation: string; total: number; failed: number; percent_failed: number };
+const sections = {
+  acquisition: 'Acquisizione',
+  usage: 'Uso delle funzioni',
+  retention: 'Ritorno degli studenti',
+  tutorial: 'Tutorial',
+  conversion: 'Conversione',
+  reliability: 'Affidabilità client',
+};
+export default function ProductDashboard() {
+  const [days, setDays] = useState(7),
+    [platform, setPlatform] = useState(0),
+    [current, setCurrent] = useState(false);
+  const platforms = ['all', 'web', 'android', 'ios'],
+    client = platforms[platform];
+  const [ops, setOps] = useState<Ops[]>([]),
+    [report, setReport] = useState<Report | null>(null),
+    [error, setError] = useState(false);
+  const [payments, setPayments] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    setReport(null);
+    setOps([]);
+    setError(false);
+    setPayments(null);
+    if (Platform.OS === 'web')
+      void Promise.all([
+        supabase.rpc('product_dashboard', {
+          days,
+          client_platform: client,
+          client_release: current ? 'current' : 'all',
+        }),
+        supabase.rpc('product_ops_report', { days }),
+        supabase.rpc('product_payment_count', { days }),
+      ]).then(([product, health, billing]) => {
+        if (active) {
+          if (product.error || health.error) {
+            setError(true);
+            return;
+          }
+          setReport(product.data);
+          setOps(health.data ?? []);
+          setPayments(billing.error ? null : billing.data);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [days, client, current]);
+  if (Platform.OS !== 'web' || error) return <ThemedText>Dashboard non disponibile</ThemedText>;
+  return (
+    <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
+      <ThemedText type="title">Metriche prodotto</ThemedText>
+      <ThemedText>Ambiente {new URL(supabaseUrl!).hostname.split('.')[0]} · utenti consenzienti</ThemedText>
+      <ThemedButton title={days + ' giorni'} onPress={() => setDays(days === 7 ? 28 : 7)} />
+      <ThemedButton
+        title={'Piattaforma · ' + client}
+        onPress={() => setPlatform((platform + 1) % platforms.length)}
+      />
+      <ThemedButton
+        title={current ? 'Versione attuale' : 'Tutte le versioni'}
+        onPress={() => setCurrent(!current)}
+      />
+      <ThemedText>Ultimo evento · {report?.latest ?? '—'}</ThemedText>
+      {report && !report.enabled && <ThemedText>Raccolta disattivata</ThemedText>}
+      {report?.quota_exhausted && <ThemedText>Quota giornaliera raggiunta</ThemedText>}
+      {report?.latest && Date.now() - Date.parse(report.latest) > 86400000 && (
+        <ThemedText>Dati non aggiornati da oltre 24 ore</ThemedText>
+      )}
+      {Object.entries(sections).map(([section, title]) => {
+        const rows = report?.metrics.filter((row) => row.section === section) ?? [];
+        return (
+          <ThemedText key={section}>
+            {title}
+            {'\n'}
+            {rows.length
+              ? rows
+                  .map(
+                    (r) =>
+                      r.key +
+                      ' · ' +
+                      r.n +
+                      (r.base ? ' / ' + r.base + ' (' + Math.round((100 * r.n) / r.base) + '%)' : ''),
+                  )
+                  .join('\n')
+              : 'Dati insufficienti'}
+          </ThemedText>
+        );
+      })}
+      <ThemedText>
+        Pagamenti confermati, inclusi rinnovi (tutti gli account) · {payments ?? 'Dati non disponibili'}
+      </ThemedText>
+      {ops.map((o) => (
+        <ThemedText key={o.operation}>
+          {o.operation} · {o.failed}/{o.total} ({o.percent_failed}%)
+        </ThemedText>
+      ))}
+    </ScrollView>
+  );
 }
