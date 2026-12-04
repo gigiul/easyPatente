@@ -75,7 +75,7 @@ Il job SQL billing-reconcile completa una scansione al giorno, a pagine di dieci
 
 ### Collaudo Dev del 4 dicembre 2026
 
-Le quattro migrazioni sono installate in Dev. La prova SQL combinata usa un account sintetico e va eseguita avvolgendo *l'intero* file tests/product-release.sql fra BEGIN e ROLLBACK. Copre deduplica eventi e ordini, revoca, stato terminale onboarding, pass, rimborso, mensile, tolleranza, contestazione, concorrenza, diritti manuali e autorizzazione della dashboard.
+Le cinque migrazioni sono installate in Dev. La prova SQL combinata usa un account sintetico e va eseguita avvolgendo *l'intero* file tests/product-release.sql fra BEGIN e ROLLBACK. Copre deduplica eventi e ordini, revoca, stato terminale onboarding, pass, rimborso, mensile, tolleranza, contestazione, concorrenza, diritti manuali e autorizzazione della dashboard.
 
 Con Chrome e il bundle Expo web collegato a Dev sono stati verificati rifiuto pre-login senza invii, consenso, login, tutti e quattro i passi del tutorial, avvio del modulo reale, invio delle 30 risposte e revoca. L'account di prova è stato eliminato. Il pagamento hosted e i webhook generati da Stripe richiedono ancora i secret e i prezzi Stripe Test Mode. Il flag premium_checkout è disattivato.
 
