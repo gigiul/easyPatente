@@ -8,7 +8,7 @@ create table billing_private.buyers(
 create table billing_private.orders(
  id uuid primary key default gen_random_uuid(),account uuid references billing_private.buyers(account) on delete set null,
  plan text not null check(plan in('monthly','six_month_pass')),origin text not null check(origin in('home_category','study_category','profile','chat')),
- generation bigint not null default 0, created_at timestamptz not null default now(), session_id text unique,subscription_id text unique,
+ site text not null, native_return boolean not null default false, generation bigint not null default 0, created_at timestamptz not null default now(), session_id text unique,subscription_id text unique,
  state text not null default 'pending',cancel_at_end boolean not null default false,grace_end timestamptz
 );
 create unique index one_pending_checkout on billing_private.orders(account) where state='pending';
@@ -55,7 +55,7 @@ begin
      then raise exception 'unavailable';end if;
    insert into billing_private.buyers(account) values(uid) on conflict do nothing;
    select * into o from billing_private.orders where account=uid and state='pending';
-   if o.id is null then insert into billing_private.orders(account,plan,origin) values(uid,args->>'plan',args->>'origin') returning * into o;end if;
+   if o.id is null then insert into billing_private.orders(account,plan,origin,site,native_return) values(uid,args->>'plan',args->>'origin',args->>'site',coalesce((args->>'native')::boolean,false)) returning * into o;end if;
    return to_jsonb(o)||jsonb_build_object('customer',b.customer);
  elsif cmd='customer' then
    update billing_private.buyers set customer=coalesce(customer,args->>'customer') where account=uid returning * into b;
@@ -146,3 +146,32 @@ create function public.billing_reconcile_page(after_id uuid) returns jsonb langu
 $$;
 revoke all on function public.billing_reconcile_page(uuid) from public,anon,authenticated;
 grant execute on function public.billing_reconcile_page(uuid) to service_role;
+create function public.product_payment_count(days int) returns bigint language plpgsql stable security definer set search_path='' as $$
+begin
+ if days not in(7,28) or not exists(select from product_private.admins where account=auth.uid()) then raise exception 'forbidden';end if;
+ return (select count(*) from billing_private.periods where starts>=now()-make_interval(days=>days));
+end $$;
+revoke all on function public.product_payment_count(int) from public,anon;
+grant execute on function public.product_payment_count(int) to authenticated;
+-- Optional scheduled worker. Vault entries are provisioned per environment only
+-- after Stripe Test Mode or live has been configured.
+create extension if not exists pg_net with schema extensions;
+create table billing_private.reconcile_cursor(singleton boolean primary key check(singleton),after_id uuid,finished_on date);
+insert into billing_private.reconcile_cursor(singleton) values(true);
+create function public.billing_cursor(finished boolean,next_id uuid) returns void language sql security definer set search_path='' as $$
+ update billing_private.reconcile_cursor set after_id=next_id,finished_on=case when finished then current_date end where singleton
+$$;
+revoke all on function public.billing_cursor(boolean,uuid) from public,anon,authenticated;
+grant execute on function public.billing_cursor(boolean,uuid) to service_role;
+create function billing_private.tick() returns void language plpgsql security definer set search_path='' as $$
+declare endpoint text;secret text;cur billing_private.reconcile_cursor;
+begin
+ select * into cur from billing_private.reconcile_cursor where singleton;
+ if cur.finished_on=current_date then return;end if;
+ select decrypted_secret into endpoint from vault.decrypted_secrets where name='billing_reconcile_url';
+ select decrypted_secret into secret from vault.decrypted_secrets where name='billing_reconcile_secret';
+ if endpoint is null or secret is null then return;end if;
+ perform net.http_post(url:=endpoint,headers:=jsonb_build_object('Authorization','Bearer '||secret,'Content-Type','application/json'),
+ body:=jsonb_build_object('after',cur.after_id,'scheduled',true),timeout_milliseconds:=60000);
+end $$;
+select cron.schedule('billing-reconcile','*/10 * * * *','select billing_private.tick()');

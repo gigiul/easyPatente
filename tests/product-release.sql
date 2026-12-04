@@ -13,9 +13,9 @@ begin
  if not (public.my_onboarding()->>'eligible')::boolean then raise exception 'onboarding cutoff';end if;
  perform public.save_my_onboarding('completed',4);perform public.save_my_onboarding('in_progress',1);
  if public.my_onboarding()->>'state'<>'completed' then raise exception 'reopened';end if;
- order_result:=public.billing_command('open',uid,'{"plan":"six_month_pass","origin":"profile"}');
+ order_result:=public.billing_command('open',uid,'{"plan":"six_month_pass","origin":"profile","site":"https://example.test"}');
  oid:=(order_result->>'id')::uuid;
- if public.billing_command('open',uid,'{"plan":"six_month_pass","origin":"profile"}')->>'id'<>oid::text then raise exception 'duplicate checkout';end if;
+ if public.billing_command('open',uid,'{"plan":"six_month_pass","origin":"profile","site":"https://example.test"}')->>'id'<>oid::text then raise exception 'duplicate checkout';end if;
  perform public.billing_command('session',uid,jsonb_build_object('order',oid,'session','cs_fixture_'||uid));
  payload:=jsonb_build_object('generation',0,'event','evt_fixture_'||uid,'order',oid,'payment','pi_fixture_'||uid,'charge','ch_fixture_'||uid,'start',now(),'blocked',false,'partial',false);
  perform public.billing_command('apply',uid,payload);perform public.billing_command('apply',uid,payload);
