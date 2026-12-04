@@ -63,3 +63,21 @@ Autorizzare ogni richiesta lato server tramite membership amministrativa privata
 Distribuire product-events con la configurazione JWT del repository. Abilitare in Dev il flag product_analytics e la variabile di build EXPO_PUBLIC_PRODUCT_ANALYTICS. Per i contatori server occorrono operational_metrics e il secret OPERATIONAL_METRICS=true. Inserire l'UUID Auth dell'amministratore in product_private.admins tramite accesso DB amministrativo. La dashboard è /productDashboard. La RPC my_product_data esporta i dati dell'utente corrente. Verificare in cron.job_run_details le esecuzioni product-retention, operation-retention e product-daily.
 
 Il rifiuto autenticato usa la RPC di preferenza `refuse_my_product_metrics`, che cancella nello stesso aggiornamento anche un eventuale storico visitatore. La dashboard separa i salti espliciti dai partecipanti che non proseguono entro sette giorni. Considera solo la prima esecuzione, su tutte le piattaforme, ed esclude coorti immature e celle piccole. Con 28 giorni selezionati sono disponibili al massimo 23 giorni di coorti mature per via dei 30 giorni di conservazione. Il test transazionale si trova in `tests/product-consent.sql`.
+
+### Collaudo manuale su Dev
+
+L'amministratore Dev è stato abilitato il 4 dicembre 2026 ed è stato verificato chiamando le RPC della dashboard con il suo ruolo autenticato. L'assegnazione è un dato operativo del database Dev. Le preview Vercel espongono il consenso tramite la configurazione Expo `productAnalyticsEnabled`; le altre build usano `EXPO_PUBLIC_PRODUCT_ANALYTICS=true`. Il server richiede comunque il flag `product_analytics` e il consenso valido del singolo visitatore.
+
+- [ ] Aprire una finestra privata sulla preview completa, scegliere **Rifiuta statistiche** e verificare che login e quiz siano accessibili. Nei filtri Network cercare `product-events`: attesi zero invii.
+- [ ] In una nuova finestra privata aprire `/?utm_source=school`, accettare le statistiche e registrare un account di prova. Completare un modulo reale. Verificare che gli eventi siano inviati soltanto dopo l'accettazione.
+- [ ] Da Profilo → Privacy rifiutare le statistiche, poi usare ancora l'app. Atteso arresto degli invii; la preferenza deve resistere al ricaricamento.
+- [ ] Con l'account amministratore aprire `/productDashboard`, alternare 7/28 giorni e i filtri. Un utente ordinario deve ricevere un diniego. Con meno di cinque soggetti nelle celle prodotto è atteso **Dati insufficienti**; i contatori server possono essere visibili anche in questa fase.
+- [ ] Verificare ritorno D1 e D7 quando le coorti sono mature. I test sintetici già eseguiti hanno verificato i conteggi senza attendere sette giorni reali.
+
+Per il rilascio pubblico restano da approvare informativa e modalità di consenso per il pubblico effettivamente ammesso e da stimare le quote con traffico rappresentativo. I test Dev hanno elaborato poche decine di eventi e non rappresentano una prova di carico.
+
+### Landing pubblica in Dev · 5 dicembre 2026
+
+Le route /inizia, /empieza e /bn/start emettono landing_viewed una volta per ingresso osservabile quando il consenso è pronto. Nelle build precedenti il dato era legato all'accettazione sulla schermata pubblica. Considerare la versione del client e la data di rollout nel confronto storico. Il clic su iscrizione, la prima risposta al quiz di esempio e l'apertura della spiegazione dimostrativa usano landing_action. La dashboard mostra soggetti distinti con gli stessi filtri e la stessa soglia delle metriche prodotto. Il primo modulo reale continua a essere contato solo al salvataggio. Le proprietà ammesse escludono risposta, testo della domanda e testo della spiegazione.
+
+Distribuzione Dev: applicare la migrazione landing_engagement, distribuire product-events con il catalogo aggiornato e infine il client. Per un rollback ripristinare il client precedente. Il collector può continuare ad accettare gli eventi di entrambi i client.
