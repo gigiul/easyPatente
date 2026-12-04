@@ -9,7 +9,16 @@ type Report = {
   quota_exhausted: boolean;
   metrics: { section: string; key: string; n: number; base: number | null }[];
 };
-type Ops = { operation: string; total: number; failed: number; percent_failed: number };
+type Ops = {
+  operation: string;
+  total: number;
+  failed: number;
+  percent_failed: number;
+  lt1s: number;
+  lt5s: number;
+  gte5s: number;
+  latest: string;
+};
 type Dropoff = { step: string; base: number; skips: number; abandoned: number };
 const sections = {
   acquisition: 'Acquisizione',
@@ -113,9 +122,13 @@ export default function ProductDashboard() {
       <ThemedText>
         Pagamenti confermati, inclusi rinnovi (tutti gli account) · {payments ?? 'Dati non disponibili'}
       </ThemedText>
+      <ThemedText>Affidabilità server · tutte le piattaforme e versioni</ThemedText>
+      {ops.length === 0 && <ThemedText>Dati insufficienti</ThemedText>}
       {ops.map((o) => (
         <ThemedText key={o.operation}>
-          {o.operation} · {o.failed}/{o.total} ({o.percent_failed}%)
+          {o.operation} · {o.failed} errori su {o.total} operazioni ({o.percent_failed}%)
+          {'\n'}Meno di 1 s · {o.lt1s} · Da 1 a 5 s · {o.lt5s} · Almeno 5 s · {o.gte5s}
+          {'\n'}Ultima ora registrata · {o.latest}
         </ThemedText>
       ))}
     </ScrollView>

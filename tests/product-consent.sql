@@ -25,6 +25,12 @@ begin
     if sqlerrm <> 'forbidden' then raise; end if;
   end;
   insert into product_private.admins values(account_id);
+  insert into product_private.operations values (date_trunc('hour',now()), 'fixture', 200, 'lt1s', 3),
+    (date_trunc('hour',now()), 'fixture', 503, 'gte5s', 1);
+  select value into step_row from jsonb_array_elements(public.product_ops_report(7))
+    where value->>'operation' = 'fixture';
+  if not coalesce(step_row @> '{"total":4,"failed":1,"percent_failed":25,"lt1s":3,"lt5s":0,"gte5s":1}',false)
+    then raise exception 'unexpected operation report %', step_row; end if;
   for i in 1..15 loop
     insert into product_private.subjects default values returning id into visitor_id;
     insert into product_private.events values(gen_random_uuid(), visitor_id, 'tutorial_step_viewed',
