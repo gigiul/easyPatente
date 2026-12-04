@@ -54,6 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: true,
   },
   extra: {
+    previewOrigin: process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : undefined,
     productAnalyticsEnabled: process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS === 'true' || process.env.VERCEL_ENV === 'preview',
     router: {},
     eas: {

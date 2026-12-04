@@ -20,8 +20,14 @@ type Ops = {
   latest: string;
 };
 type Dropoff = { step: string; base: number; skips: number; abandoned: number };
+const landingLabels: Record<string, string> = {
+  signup_click: 'Clic su iscrizione',
+  quiz_answered: 'Risposta al quiz dimostrativo',
+  ai_opened: 'Apertura spiegazione AI dimostrativa',
+};
 const sections = {
   acquisition: 'Acquisizione',
+  landing: 'Interazioni landing · utenti distinti',
   usage: 'Uso delle funzioni',
   retention: 'Ritorno degli studenti',
   tutorial: 'Tutorial',
@@ -102,7 +108,7 @@ export default function ProductDashboard() {
               ? rows
                   .map(
                     (r) =>
-                      r.key +
+                      (section === 'landing' ? landingLabels[r.key] ?? r.key : r.key) +
                       ' · ' +
                       r.n +
                       (r.base ? ' / ' + r.base + ' (' + Math.round((100 * r.n) / r.base) + '%)' : ''),

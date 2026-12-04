@@ -3,6 +3,7 @@ const plans = ['monthly', 'six_month_pass'] as const;
 const tutorial = { entry_point: ['first_run', 'profile_replay'] } as const;
 export const fields = {
   landing_viewed: { campaign: ['school', 'social', 'search', 'other', 'unknown'] },
+  landing_action: { action: ['signup_click', 'quiz_answered', 'ai_opened'] },
   signup_started: {},
   signup_accepted: {},
   first_login: {},
