@@ -432,5 +432,21 @@
     "loading": "Cargando la pantalla…",
     "preparing": "Preparamos tu guía",
     "unavailable": "El módulo no está disponible. Puedes reintentarlo o volver al inicio."
+  },
+  "languageSetup": {
+    "eyebrow": "ANTES DE EMPEZAR",
+    "title": "¿En qué idioma quieres aprender?",
+    "description": "Elige el idioma principal de la app y los test. El tutorial comenzará en el idioma que elijas.",
+    "primary": "Idioma principal",
+    "paired": "Tendrás {{language}} como idioma de apoyo.",
+    "single": "Puedes añadir un idioma de apoyo desde tu perfil.",
+    "supportTitle": "Idioma de apoyo",
+    "none": "Ninguno",
+    "choose": "Elige un idioma",
+    "continue": "Continuar en {{language}}",
+    "changeLater": "Podrás cambiar ambos idiomas desde tu perfil.",
+    "loadError": "No podemos cargar los idiomas. Vuelve a intentarlo.",
+    "saveError": "No se ha guardado tu elección. Inténtalo de nuevo para continuar.",
+    "retry": "Reintentar"
   }
 }

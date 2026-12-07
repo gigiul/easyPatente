@@ -67,6 +67,20 @@ export async function updateUserLanguages(primary: string | null, secondary: str
   return null;
 }
 
+/** Confirm both languages and the first-run choice atomically under profile RLS. */
+export async function confirmOnboardingLanguages(primary: string, secondary: string | null) {
+  const profile = useUserProfileStore.getState().user;
+  if (!profile) throw new Error('User profile not found');
+  const { data, error } = await supabase.from('profiles')
+    .update({ lang_primary: primary, lang_secondary: secondary, onboarding_language_confirmed: true })
+    .eq('id', profile.id).select('*').single();
+  if (error) throw error;
+  if (useUserProfileStore.getState().user?.id === profile.id) {
+    useUserProfileStore.getState().setProfile(data);
+  }
+  return data;
+}
+
 export async function deleteUserAccount() {
   const userId = useUserProfileStore.getState().user?.id;
   const { error } = await supabase.rpc('delete_user_account');

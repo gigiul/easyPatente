@@ -8,6 +8,8 @@ import { useUserProfileStore } from "@/store/user";
 import { useWalkthrough, type TourStep } from "@/store/walkthrough";
 import { fetchCategories } from "@/queries/categories";
 import { fetchQuizBatchesByCategory } from "@/queries/quizBatches";
+import { OnboardingLanguageChoice } from "@/components/OnboardingLanguageChoice";
+import { clampSiteLanguages } from "@/lib/siteConfig";
 import { checkpoint } from "@/lib/onboarding";
 
 export default function Onboarding() {
@@ -15,14 +17,26 @@ export default function Onboarding() {
     step?: string;
     replay?: string;
   }>();
-  const uid = useUserProfileStore((state) => state.user?.id);
+  const profile = useUserProfileStore((state) => state.user);
+  const uid = profile?.id;
+  const needsLanguage =
+    replay !== "1" && !profile?.onboarding_language_confirmed;
+  const preferredLanguage = clampSiteLanguages(
+    profile?.lang_primary,
+    profile?.lang_secondary,
+  ).primary;
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
   const exiting = useRef(false);
   useEffect(() => {
-    if (!uid) return;
+    if (
+      !uid ||
+      needsLanguage ||
+      (preferredLanguage && preferredLanguage !== i18n.language)
+    )
+      return;
     let active = true;
     setError(false);
     void (async () => {
@@ -76,7 +90,17 @@ export default function Onboarding() {
     return () => {
       active = false;
     };
-  }, [uid, step, replay, i18n.language, router, t, retry]);
+  }, [
+    uid,
+    needsLanguage,
+    preferredLanguage,
+    step,
+    replay,
+    i18n.language,
+    router,
+    t,
+    retry,
+  ]);
   const exit = async () => {
     if (exiting.current) return;
     exiting.current = true;
@@ -85,6 +109,7 @@ export default function Onboarding() {
     useWalkthrough.getState().stop();
     router.replace("/(tabs)");
   };
+  if (uid && needsLanguage) return <OnboardingLanguageChoice key={uid} />;
   return (
     <ThemedView style={styles.screen}>
       <View style={styles.content}>

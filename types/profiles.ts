@@ -4,6 +4,7 @@ export interface Profile {
   daily_question_goal?: number | null;
   timezone?: string;
   email?: string | null;
+  onboarding_language_confirmed?: boolean;
   lang_primary?: string | null;
   lang_secondary?: string | null;
   is_premium: boolean;

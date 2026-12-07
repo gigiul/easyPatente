@@ -433,5 +433,21 @@
     "loading": "Caricamento della schermata…",
     "preparing": "Prepariamo la tua guida",
     "unavailable": "Il modulo non è disponibile. Puoi riprovare o tornare alla Home."
+  },
+  "languageSetup": {
+    "eyebrow": "PRIMA DI INIZIARE",
+    "title": "In quale lingua vuoi imparare?",
+    "description": "Scegli la lingua principale per l’app e i quiz. Il tutorial inizierà nella lingua che scegli.",
+    "primary": "Lingua principale",
+    "paired": "Ti affiancheremo {{language}} come lingua di supporto.",
+    "single": "Puoi aggiungere una lingua di supporto dal profilo.",
+    "supportTitle": "Lingua di supporto",
+    "none": "Nessuna",
+    "choose": "Scegli una lingua",
+    "continue": "Continua in {{language}}",
+    "changeLater": "Potrai cambiare entrambe le lingue dal profilo.",
+    "loadError": "Non riusciamo a caricare le lingue. Riprova.",
+    "saveError": "La scelta non è stata salvata. Riprova per continuare.",
+    "retry": "Riprova"
   }
 }
