@@ -1,0 +1,63 @@
+// Aggregation and failure contracts only; no credentials, network or real users.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const ts = require('typescript');
+const replies = new Map(), calls = [];
+const modules = new Map();
+function load(file) {
+  if (modules.has(file)) return modules.get(file).exports;
+  const mod = {exports:{}}; modules.set(file,mod);
+  const js=ts.transpileModule(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+  const req=id=>{
+    if(id==='@/lib/supabase')return {supabase:{rpc:async(name,args)=>{calls.push({name,args});return replies.get(name);}}};
+    if(id.startsWith('@/'))return load(id.slice(2)+'.ts');
+    if(id.startsWith('.'))return load(path.join(path.dirname(file),id)+'.ts');
+    return require(id);
+  };
+  vm.runInNewContext(`(function(require,module,exports){${js}\n})`,{console,Intl,Date})(req,mod,mod.exports);
+  return mod.exports;
+}
+const plain=v=>JSON.parse(JSON.stringify(v));
+const m=load('components/productDashboard/model.ts');
+const {demoSnapshot}=load('components/productDashboard/demo.ts');
+assert.equal(m.rate(undefined),null,'missing data must not become zero');
+assert.equal(m.rate({n:0,base:0}),null,'no percentage without a denominator');
+assert.equal(m.rate({n:0,base:10}),0,'a real zero stays distinct from missing data');
+assert.equal(m.rate({n:20,base:10}),null,'invalid ratios must not be plotted');
+assert.equal(m.rate({n:2,base:Infinity}),null);
+assert.equal(m.operationTotals([]),null,'no operations does not mean 100% success');
+assert.equal(m.operationTotals([{total:900,failed:9},{total:100,failed:10}]).errorRate,.019,'use weighted operation totals, not the mean of row percentages');
+assert.equal(m.operationTotals([{total:0,failed:0}]).errorRate,null);
+assert.equal(m.operationTotals([{total:1,failed:2}]),null);
+assert.equal(m.operationTotals([{total:NaN,failed:0}]),null);
+assert.deepEqual(plain(m.tutorialOutcome({base:100,skips:15,abandoned:10})),{advanced:75,skipped:15,abandoned:10,base:100});
+assert.equal(m.tutorialOutcome({base:10,skips:9,abandoned:3}),null);
+const all=demoSnapshot(m.defaultFilters,'complete');
+const ios=demoSnapshot({...m.defaultFilters,platform:'ios'},'complete');
+assert.notDeepEqual(plain(all.report.metrics),plain(ios.report.metrics),'demo product filters affect their own population');
+assert.deepEqual(plain(all.operations.map(({latest,...rest})=>rest)),plain(ios.operations.map(({latest,...rest})=>rest)),'platform filters must not pretend to filter server totals');
+assert.deepEqual(plain(all.dropoff),plain(ios.dropoff),'mature tutorial report has its own scope');
+assert.equal(all.payments,ios.payments);
+assert.equal(demoSnapshot(m.defaultFilters,'sparse').report.metrics.length,0);
+assert.equal(demoSnapshot(m.defaultFilters,'sparse').payments,null);
+const {fetchProductDashboard}=load('queries/productDashboard.ts');
+const filters={days:28,platform:'android',release:'current'};
+(async()=>{
+  replies.set('product_dashboard',{data:all.report,error:null});
+  replies.set('product_ops_report',{data:all.operations,error:null});
+  replies.set('product_tutorial_dropoff',{data:all.dropoff,error:null});
+  replies.set('product_payment_count',{data:null,error:{message:'unavailable'}});
+  const partial=await fetchProductDashboard(filters);
+  assert.equal(partial.payments,null,'unavailable bookkeeping must never be shown as zero');
+  assert.deepEqual(plain(partial.partial),['Pagamenti contabili']);
+  assert.deepEqual(plain(calls.find(c=>c.name==='product_dashboard').args),{days:28,client_platform:'android',client_release:'current'});
+  assert.deepEqual(plain(calls.find(c=>c.name==='product_ops_report').args),{days:28});
+  replies.set('product_ops_report',{data:null,error:{message:'forbidden'}});
+  await assert.rejects(fetchProductDashboard(filters),/forbidden/,'one denied admin report must not render a partial authorized-looking dashboard');
+  replies.set('product_ops_report',{data:[],error:null});
+  replies.set('product_dashboard',{data:null,error:{message:'network'}});
+  await assert.rejects(fetchProductDashboard(filters),/unavailable/,'live failures must not fall back to demo values');
+  console.log('PASS product dashboard: missing data, denominators, weighted rates, scoped filters, partial failures and access denial');
+})().catch(error=>{console.error(error);process.exitCode=1;});

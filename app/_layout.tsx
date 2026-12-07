@@ -34,6 +34,7 @@ export default function RootLayout() {
   const publicLanding = String(segments[0]) === '(public)';
   const userProfile = useUserProfileStore((state) => state.user);
   const pathname=usePathname(), params=useGlobalSearchParams();
+  const dashboardPreview = publicLanding && pathname === "/dashboardPreview" && process.env.EXPO_PUBLIC_DASHBOARD_PREVIEW === "true";
   const destination=useRef<Href|null>(null);
   const flagsLoaded=useFeatureFlagsStore(s=>s.loaded);
   const onboarding=useFeatureFlagsStore(s=>s.flags.onboarding_v1);
@@ -54,8 +55,8 @@ export default function RootLayout() {
   const { setSecondaryLanguagePreference } = useLanguage();
 
   useEffect(() => {
-    if (!loading) void syncProduct(session?.user.id ?? null);
-  }, [loading,session?.user.id]);
+    if (!loading && !dashboardPreview) void syncProduct(session?.user.id ?? null);
+  }, [loading,session?.user.id,dashboardPreview]);
   const route=segments.join('/');
   useEffect(() => {
     const features = {study:'study',studyModule:'study',statistics:'statistics','(tabs)/chat':'chat'} as const;
@@ -79,11 +80,11 @@ export default function RootLayout() {
 
   useEffect(() => {
     // Fetch profile and feature flags whenever session changes (after login)
-    if (session?.user?.id) {
+    if (session?.user?.id && !dashboardPreview) {
       fetchUserProfile(session.user.id).catch(console.error);
       useFeatureFlagsStore.getState().fetchFlags();
     }
-  }, [session]);
+  }, [session,dashboardPreview]);
 
     useEffect(() => {
     // retrieve userProfile languages if set
@@ -215,7 +216,7 @@ export default function RootLayout() {
         <Stack.Screen name="+not-found" />
       </Stack>
       <Walkthrough />
-      {pathname !== '/privacy' && <ProductConsent language={pathname === '/empieza' ? 'es' : pathname === '/bn/start' ? 'bn' : undefined} />}
+      {!dashboardPreview && pathname !== '/privacy' && <ProductConsent language={pathname === '/empieza' ? 'es' : pathname === '/bn/start' ? 'bn' : undefined} />}
       </View>
       <StatusBar style="auto" />
     </ThemeProvider>

@@ -81,3 +81,7 @@ Per il rilascio pubblico restano da approvare informativa e modalità di consens
 Le route /inizia, /empieza e /bn/start emettono landing_viewed una volta per ingresso osservabile quando il consenso è pronto. Nelle build precedenti il dato era legato all'accettazione sulla schermata pubblica. Considerare la versione del client e la data di rollout nel confronto storico. Il clic su iscrizione, la prima risposta al quiz di esempio e l'apertura della spiegazione dimostrativa usano landing_action. La dashboard mostra soggetti distinti con gli stessi filtri e la stessa soglia delle metriche prodotto. Il primo modulo reale continua a essere contato solo al salvataggio. Le proprietà ammesse escludono risposta, testo della domanda e testo della spiegazione.
 
 Distribuzione Dev: applicare la migrazione landing_engagement, distribuire product-events con il catalogo aggiornato e infine il client. Per un rollback ripristinare il client precedente. Il collector può continuare ad accettare gli eventi di entrambi i client.
+
+## Revisione UX della dashboard · locale, in attesa di approvazione
+
+Il branch locale codex/product-dashboard-ux sostituisce la lista tecnica con un workspace amministrativo responsive, grafici, tooltip e guida alle metriche. L’anteprima con dati sintetici è separata dai report reali e richiede il comando dashboard:preview. Specifica, limiti delle metriche e checklist in PRODUCT_DASHBOARD_UX_REVIEW.md. Nessun merge in development prima della revisione dell’interfaccia.

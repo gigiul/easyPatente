@@ -60,3 +60,6 @@ supabase/.temp/
 supabase/functions/.env*
 supabase/functions/explain-question/supabase/.temp/linked-project.json
 supabase/functions/supabase/.temp/linked-project.json
+
+# Local-only administrative UI preview
+/dist-dashboard/
