@@ -6,14 +6,24 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 import type { QuizBatch } from '@/types/quiz_batches';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { GuideTarget } from '@/components/Walkthrough';
+import { useWalkthrough } from '@/store/walkthrough';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 export default function QuizBatchScreen() {
   const { t } = useTranslation();
-  const { categoryId, categoryName, mode, answerFilter } = useLocalSearchParams();
+  const { categoryId, categoryName, mode, answerFilter, guided, tourReplay } = useLocalSearchParams();
   const router = useRouter();
+  const tour = useWalkthrough(s => s.session);
+  const recoverGuide = useRef(guided === '1' && !tour);
+  useEffect(() => {
+    if (recoverGuide.current && guided === '1' && !tour) {
+      recoverGuide.current = false;
+      router.replace({ pathname: '/onboarding' as any, params: { step: '2', replay: tourReplay === '1' ? '1' : '0' } });
+    }
+  }, [guided, tour, tourReplay, router]);
   const { session } = useAuth();
   const userId = session?.user?.id || '';
   const studyMode = mode === 'study';
@@ -51,7 +61,9 @@ export default function QuizBatchScreen() {
       return;
     }
 
-    router.push({ pathname: '/quiz', params: { batchId: batch.id, batchTitle } });
+    if (tour && batch.id !== tour.batchId) return;
+    if (tour) useWalkthrough.getState().advance('question');
+    router.push({ pathname: '/quiz', params: { batchId: batch.id, batchTitle, ...(tour ? { guided: '1', tourReplay: tour.replay ? '1' : '0' } : {}) } });
   };
 
   return (
@@ -86,8 +98,9 @@ export default function QuizBatchScreen() {
             const disabled = studyMode && studyCount === 0;
 
             return (
+            <GuideTarget key={batch.id} id={tour?.batchId === batch.id ? 'module' : undefined}>
             <Pressable
-              key={batch.id}
+              accessibilityRole="button"
               disabled={disabled}
               style={({ pressed }) => [
                 styles.batchCard,
@@ -154,6 +167,7 @@ export default function QuizBatchScreen() {
                 <Ionicons name="chevron-forward" size={18} color={iconColor} style={styles.chevron} />
               </View>
             </Pressable>
+            </GuideTarget>
             );
           })
         )}

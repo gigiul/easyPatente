@@ -5,9 +5,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   campaignAtEntry,
   canTrack,
-  chooseProduct,
-  currentChoice,
-  productAvailable,
   subscribeChoice,
   track,
 } from '@/lib/productAnalytics';
@@ -16,7 +13,6 @@ import { copy, landingPaths, type LandingLanguage } from './copy';
 
 const languageNames = { it: 'Italiano', es: 'Español', bn: 'বাংলা' };
 const languages = Object.keys(copy) as LandingLanguage[];
-const noChoice = () => null;
 const disabled = () => false;
 
 export default function Landing({ language }: { language: LandingLanguage }) {
@@ -26,9 +22,6 @@ export default function Landing({ language }: { language: LandingLanguage }) {
   const [prompt, setPrompt] = useState<number | null>(null);
   const [source, setSource] = useState<ReturnType<typeof campaignAtEntry>>(null);
   const [ownDomain, setOwnDomain] = useState(false);
-  const [error, setError] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const choice = useSyncExternalStore(subscribeChoice, currentChoice, noChoice);
   const tracking = useSyncExternalStore(subscribeChoice, canTrack, disabled);
   const seen = useRef(false);
 
@@ -56,17 +49,6 @@ export default function Landing({ language }: { language: LandingLanguage }) {
   function explain(index: number) {
     if (prompt === null) track('landing_action', { action: 'ai_opened' });
     setPrompt(index);
-  }
-  async function consent(value: boolean) {
-    setSaving(true);
-    setError(false);
-    try {
-      await chooseProduct(value);
-    } catch {
-      setError(true);
-    } finally {
-      setSaving(false);
-    }
   }
   const brand = (
     <>
@@ -191,21 +173,6 @@ export default function Landing({ language }: { language: LandingLanguage }) {
           </div>
         </section>
       </div>
-      {productAvailable && (!choice || error) && (
-        <aside className="epConsent" aria-label={t.stats}>
-          <div>
-            <strong>{t.stats}</strong> {t.notice}
-          </div>
-          <div className="epConsentBtns">
-            {[false, true].map((v) => (
-              <button disabled={saving} key={String(v)} onClick={() => void consent(v)}>
-                {v ? t.accept : t.refuse}
-              </button>
-            ))}
-          </div>
-          {error && <span role="alert">{t.retry}</span>}
-        </aside>
-      )}
       <section id="assistente" className="epAi">
         <div className="epAiCopy">
           <div className="epLabel">

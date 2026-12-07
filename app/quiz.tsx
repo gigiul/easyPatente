@@ -1,3 +1,5 @@
+import { GuideTarget } from '@/components/Walkthrough';
+import { useWalkthrough } from '@/store/walkthrough';
 import { AnswerBar } from '@/components/quiz/AnswerBar';
 import { AnsweredSection } from '@/components/quiz/AnsweredSection';
 import { QuestionCard } from '@/components/quiz/QuestionCard';
@@ -23,7 +25,7 @@ import { useFeatureFlagsStore } from '@/store/featureFlags';
 import type { QuizQuestion } from '@/store/quizQuestions';
 import { useUserProfileStore } from '@/store/user';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 
@@ -32,10 +34,19 @@ const NO_QUESTIONS: QuizQuestion[] = [];
 
 export default function QuizScreen() {
   const { t, i18n } = useTranslation();
-  const { batchId, batchTitle } = useLocalSearchParams<{ batchId: string; batchTitle: string }>();
+  const { batchId, batchTitle, guided, tourReplay } = useLocalSearchParams<{ batchId: string; batchTitle: string; guided?: string; tourReplay?: string }>();
+  const preview = guided === '1';
+  const tour = useWalkthrough(s => s.session);
+  const recoverGuide = useRef(preview && !tour);
   const router = useRouter();
   const { session } = useAuth();
   const userId = session?.user?.id || '';
+  useEffect(() => {
+    if (recoverGuide.current && preview && !tour) {
+      recoverGuide.current = false;
+      router.replace({ pathname: '/onboarding' as any, params: { step: '3', replay: tourReplay === '1' ? '1' : '0' } });
+    }
+  }, [preview, tour, tourReplay, router]);
   const sendMessage = useChatStore((state) => state.sendMessage);
   const { secondaryLanguage } = useLanguage();
 
@@ -45,7 +56,7 @@ export default function QuizScreen() {
     error: progressError,
     loadedBatchId,
     refresh: refreshProgression,
-  } = useQuizProgression(userId, String(batchId), i18n.language, secondaryLanguage);
+  } = useQuizProgression(userId, String(batchId), i18n.language, secondaryLanguage, !preview);
   const { questions, ready: questionsReady } = useQuizQuestions(
     String(batchId),
     i18n.language,
@@ -60,7 +71,7 @@ export default function QuizScreen() {
   usePreventScreenCapture();
 
   const quiz = useQuizSession({
-    userId,
+    userId: preview ? '' : userId,
     batchId: String(batchId),
     questions,
     progress,
@@ -69,6 +80,13 @@ export default function QuizScreen() {
     refreshProgression, primaryLanguage: i18n.language, secondaryLanguage,
   });
 
+  const quizScroll = useRef<ScrollView>(null);
+  useEffect(() => {
+    if (preview && quiz.hasAnswered) {
+      const frame = requestAnimationFrame(() => quizScroll.current?.scrollToEnd({ animated: true }));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [preview, quiz.hasAnswered]);
   const question = quiz.currentQuestion;
   const explanations = useQuizExplanations({
     language: i18n.language,
@@ -166,19 +184,23 @@ export default function QuizScreen() {
   return (
     <ThemedView style={[styles.container, { backgroundColor: colors.backgroundColor }]}>
       <QuizSaveStatus state={quiz.saveState} onRetry={quiz.retry} />
+      <GuideTarget id={preview ? 'progress' : undefined}>
       <QuizHeader
         title={String(batchTitle ?? '')}
         progressPercent={quiz.progressPercent}
         progressLabel={`${quiz.currentQuestionIndex + 1}/${questions.length}`}
         onBack={() => router.back()}
       />
+      </GuideTarget>
 
       <ScrollView
+        ref={quizScroll}
         key="quiz-scroll"
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        <GuideTarget id={preview && questionsReady ? 'question' : undefined}>
         <QuestionCard
           key={question?.id ?? 'no-question'}
           question={question}
@@ -190,14 +212,17 @@ export default function QuizScreen() {
           onSpeakSecondary={handleSpeakSecondaryQuestion}
         />
 
+        </GuideTarget>
+
         {quiz.hasAnswered && (
+          <GuideTarget id={preview ? 'feedback' : undefined}>
           <AnsweredSection
             isCorrect={quiz.isCorrect}
             userAnswer={quiz.userAnswer}
             questionIsCorrect={!!question?.is_correct}
-            explanationEnabled={explanationEnabled}
+            explanationEnabled={preview ? false : explanationEnabled}
             chatExplanationEnabled={chatExplanationEnabled}
-            showChatAI={!!profile?.has_ai}
+            showChatAI={!preview && !!profile?.has_ai}
             onAskAI={handleAskAIChat}
             explanation={explanation}
             explanationLoading={explanations.isLoading(question)}
@@ -207,19 +232,24 @@ export default function QuizScreen() {
             secondaryLanguageLabel={secondaryLanguageLabel}
             onSpeakSecondaryExplanation={handleSpeakSecondaryExplanation}
           />
+          </GuideTarget>
         )}
       </ScrollView>
 
-      {!quiz.hasAnswered && <AnswerBar onAnswer={quiz.answer} />}
+      {!quiz.hasAnswered && <GuideTarget id={preview ? 'answer' : undefined}><AnswerBar onAnswer={(value) => {
+        quiz.answer(value);
+        if (preview) useWalkthrough.getState().advance('feedback');
+      }} /></GuideTarget>}
 
       <QuizBottomNav
+        guided={preview}
         onPrevious={quiz.previous}
         previousDisabled={quiz.currentQuestionIndex === 0}
         counter={`${quiz.currentQuestionIndex + 1} / ${questions.length}`}
         right={{
           label: quiz.hasAnswered ? t('quiz.nextQuestion') : t('quiz.skipQuestion'),
           icon: 'chevron-forward',
-          onPress: quiz.next,
+          onPress: () => { quiz.next(); if (preview) useWalkthrough.getState().advance('done'); },
           disabled: quiz.currentQuestionIndex === questions.length,
           reverse: true,
         }}

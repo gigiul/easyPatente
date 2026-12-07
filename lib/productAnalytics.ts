@@ -13,6 +13,7 @@ export const productAvailable = process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS === 't
   Constants.expoConfig?.extra?.productAnalyticsEnabled === true;
 let saved: Saved | null = null,
   ready = false,
+  initialized = false,
   epoch = 0;
 let queue: Item[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -26,6 +27,7 @@ export const subscribeChoice = (fn: () => void) => {
 };
 export const canTrack = () => ready && productAvailable;
 export const currentChoice = () => saved?.choice ?? null;
+export const consentInitialized = () => initialized;
 function changed() {
   watchers.forEach((fn) => fn());
 }
@@ -69,7 +71,9 @@ export function campaignAtEntry() {
   return raw === 'school' || raw === 'search' || raw === 'social' ? raw : 'other';
 }
 export function syncProduct(account: string | null) {
+  initialized = false;
   halt();
+  changed();
   const revision = epoch;
   return exclusive(async () => {
     const raw = await storage.get(key);
@@ -119,6 +123,8 @@ export function syncProduct(account: string | null) {
     changed();
   }).catch(() => {
     ready = false;
+  }).finally(() => {
+    if (revision === epoch) { initialized = true; changed(); }
   });
 }
 export function chooseProduct(yes: boolean) {

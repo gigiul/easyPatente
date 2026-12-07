@@ -1,131 +1,121 @@
-import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ThemedView } from '@/components/ThemedView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedButton } from '@/components/ThemedButton';
-import { useUserProfileStore } from '@/store/user';
-import { useTranslation } from '@/hooks/useTranslation';
-import { useLanguage } from '@/hooks/useLanguage';
-import { checkpoint, type TutorialState } from '@/lib/onboarding';
-import { track } from '@/lib/productAnalytics';
-import { fetchCategories } from '@/queries/categories';
-import { fetchQuizBatchesByCategory } from '@/queries/quizBatches';
-import it from '@/i18n/locales/it.json';
-import es from '@/i18n/locales/es.json';
-import bn from '@/i18n/locales/bn.json';
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { useUserProfileStore } from "@/store/user";
+import { useWalkthrough, type TourStep } from "@/store/walkthrough";
+import { fetchCategories } from "@/queries/categories";
+import { fetchQuizBatchesByCategory } from "@/queries/quizBatches";
+import { checkpoint } from "@/lib/onboarding";
+
 export default function Onboarding() {
-  const params = useLocalSearchParams<{ step?: string; replay?: string }>();
-  const replay = params.replay === '1',
-    entry_point = replay ? 'profile_replay' : 'first_run';
-  const [step, setStep] = useState(Math.min(4, Math.max(1, Number(params.step) || 1)));
-  const [answer, setAnswer] = useState<boolean | null>(null);
-  const [open, setOpen] = useState(false);
-  const busy = useRef(false),
-    lastEvent = useRef(0);
-  const uid = useUserProfileStore((s) => s.user?.id);
-  const router = useRouter(),
-    { t } = useTranslation(),
-    { secondaryLanguage, currentLanguage } = useLanguage();
+  const { step, replay } = useLocalSearchParams<{
+    step?: string;
+    replay?: string;
+  }>();
+  const uid = useUserProfileStore((state) => state.user?.id);
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const exiting = useRef(false);
   useEffect(() => {
-    if (lastEvent.current === step) return;
-    if (!lastEvent.current) {
-      track('tutorial_started', { entry_point });
-      if (uid && !replay) void checkpoint(uid, 'in_progress', step).catch(() => {});
-    }
-    lastEvent.current = step;
-    track('tutorial_step_viewed', { entry_point, step: String(step) as '1' | '2' | '3' | '4' });
-  }, [step, entry_point]);
-  const navigate = async (target: number, state: TutorialState = 'in_progress', quiz = false) => {
-    if (busy.current || !uid) return;
-    busy.current = true;
-    try {
-      if (!replay) await checkpoint(uid, state, target).catch(() => {});
-      if (state === 'in_progress') {
-        setStep(target);
-        return;
+    if (!uid) return;
+    let active = true;
+    setError(false);
+    void (async () => {
+      try {
+        const category = (await fetchCategories(i18n.language)).find(
+          (item) => item.is_active && !item.is_hard && !item.is_premium,
+        );
+        if (!category) throw Error("category");
+        const batch = (await fetchQuizBatchesByCategory(category.id)).find(
+          (item) => item.batch_type === "module",
+        );
+        if (!batch) throw Error("module");
+        if (!active || exiting.current) return;
+        const stage = Math.min(4, Math.max(1, Number(step) || 1));
+        const target: TourStep =
+          stage === 1 ? "category" : stage === 2 ? "module" : "question";
+        const session = {
+          account: uid,
+          replay: replay === "1",
+          categoryId: category.id,
+          categoryName: category.name,
+          batchId: batch.id,
+          batchTitle: t("quiz.moduleName", { number: batch.moduleIndex }),
+        };
+        useWalkthrough.getState().start(session, target);
+        if (stage === 1) router.replace("/(tabs)");
+        else if (stage === 2)
+          router.replace({
+            pathname: "/quizBatch",
+            params: {
+              categoryId: category.id,
+              categoryName: category.name,
+              guided: "1",
+              tourReplay: replay === "1" ? "1" : "0",
+            },
+          });
+        else
+          router.replace({
+            pathname: "/quiz",
+            params: {
+              batchId: batch.id,
+              batchTitle: session.batchTitle,
+              guided: "1",
+              tourReplay: replay === "1" ? "1" : "0",
+            },
+          });
+      } catch {
+        if (active) setError(true);
       }
-      track(state === 'skipped' ? 'tutorial_skipped' : 'tutorial_completed', { entry_point });
-      if (quiz) {
-        try {
-          const category = (await fetchCategories(currentLanguage)).find((c) => c.is_active && !c.is_premium);
-          const module =
-            category &&
-            (await fetchQuizBatchesByCategory(category.id)).find((b) => b.batch_type === 'module');
-          if (module) {
-            router.replace({
-              pathname: '/quiz',
-              params: {
-                batchId: module.id,
-                batchTitle: t('quiz.moduleName', { number: module.moduleIndex }),
-              },
-            });
-            return;
-          }
-        } catch {
-          /* Home provides the category picker. */
-        }
-        router.replace({ pathname: '/(tabs)', params: { tutorialFallback: '1' } });
-        return;
-      }
-      router.replace('/(tabs)');
-    } finally {
-      busy.current = false;
-    }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [uid, step, replay, i18n.language, router, t, retry]);
+  const exit = async () => {
+    if (exiting.current) return;
+    exiting.current = true;
+    if (uid && replay !== "1")
+      await checkpoint(uid, "skipped", 1).catch(() => {});
+    useWalkthrough.getState().stop();
+    router.replace("/(tabs)");
   };
-  const secondary = { it, es, bn }[secondaryLanguage as 'it' | 'es' | 'bn']?.tutorial;
   return (
-    <ThemedView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 60, gap: 16 }}>
-        <ThemedText>{t('tutorial.progress', { step })}</ThemedText>
-        <ThemedText type="title" accessibilityRole="header">
-          {t('tutorial.title' + step)}
+    <ThemedView style={styles.screen}>
+      <View style={styles.content}>
+        <ThemedText type="subtitle">
+          {t(error ? "walkthrough.unavailable" : "walkthrough.preparing")}
         </ThemedText>
-        {step === 1 && <ThemedText>{t('tutorial.intro')}</ThemedText>}
-        {step === 2 && (
-          <>
-            <ThemedText>{t('tutorial.example')}</ThemedText>
-            <ThemedText>{t('tutorial.question')}</ThemedText>
-            <ThemedButton title={t('tutorial.true')} onPress={() => setAnswer(true)} />
-            <ThemedButton title={t('tutorial.false')} onPress={() => setAnswer(false)} />
-            {answer !== null && (
-              <ThemedText accessibilityLiveRegion="polite">
-                {t(answer ? 'tutorial.correct' : 'tutorial.incorrect')}
-              </ThemedText>
-            )}
-          </>
+        {error ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setRetry((value) => value + 1)}
+            style={styles.retry}
+          >
+            <ThemedText>{t("statistics.retry")}</ThemedText>
+          </Pressable>
+        ) : (
+          <ActivityIndicator size="large" color="#3B82F6" />
         )}
-        {step === 3 && (
-          <>
-            <ThemedButton title={t('tutorial.explain')} onPress={() => setOpen(true)} />
-            {open && (
-              <View>
-                <ThemedText>{t('tutorial.reason')}</ThemedText>
-                {secondary && <ThemedText>{secondary.reason}</ThemedText>}
-              </View>
-            )}
-          </>
-        )}
-        {(step === 1 || (step === 2 && answer !== null) || (step === 3 && open)) && (
-          <ThemedButton
-            title={t(step === 1 ? 'tutorial.start' : 'tutorial.next')}
-            onPress={() => void navigate(step + 1)}
-          />
-        )}
-        {step === 4 && (
-          <>
-            <ThemedButton
-              title={t('tutorial.module')}
-              onPress={() => void navigate(step, 'completed', true)}
-            />
-            <ThemedButton title={t('tutorial.home')} onPress={() => void navigate(step, 'completed')} />
-          </>
-        )}
-        {step > 1 && <ThemedButton title={t('tutorial.back')} onPress={() => void navigate(step - 1)} />}
-        {step < 4 && (
-          <ThemedButton title={t('tutorial.skip')} onPress={() => void navigate(step, 'skipped')} />
-        )}
-      </ScrollView>
+        <Pressable accessibilityRole="button" onPress={() => void exit()}>
+          <ThemedText>{t("walkthrough.home")}</ThemedText>
+        </Pressable>
+      </View>
     </ThemedView>
   );
 }
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  content: { width: "100%", maxWidth: 440, gap: 24, alignItems: "center" },
+  retry: { padding: 12 },
+});

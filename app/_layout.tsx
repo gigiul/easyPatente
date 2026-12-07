@@ -14,7 +14,10 @@ import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams, type Href } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
+import { ProductConsent } from '@/components/ProductConsent';
+import { Walkthrough } from '@/components/Walkthrough';
+import { useWalkthrough } from '@/store/walkthrough';
 import { landingPaths } from '@/components/landing/copy';
 import {nextTutorialStep} from '@/lib/onboarding';
 import { useEffect, useRef } from 'react';
@@ -34,14 +37,19 @@ export default function RootLayout() {
   const destination=useRef<Href|null>(null);
   const flagsLoaded=useFeatureFlagsStore(s=>s.loaded);
   const onboarding=useFeatureFlagsStore(s=>s.flags.onboarding_v1);
+  const guided = useWalkthrough(s => !!s.session);
+  useEffect(() => {
+    const tour = useWalkthrough.getState();
+    if (!loading && tour.session && tour.session.account !== session?.user.id) tour.stop();
+  }, [loading, session?.user.id]);
   useEffect(()=>{
-    if(loading || !session || userProfile?.id!==session.user.id || !flagsLoaded || !onboarding || pathname!=='/')return;
+    if(guided || loading || !session || userProfile?.id!==session.user.id || !flagsLoaded || !onboarding || pathname!=='/')return;
     let active=true;
     void nextTutorialStep(session.user.id).then(step=>{
       if(active && step)router.replace({pathname:'/onboarding' as any,params:{step:String(step)}});
     }).catch(()=>{});
     return ()=>{active=false;};
-  },[loading,session?.user.id,userProfile?.id,flagsLoaded,onboarding,pathname,router]);
+  },[loading,session?.user.id,userProfile?.id,flagsLoaded,onboarding,pathname,router,guided]);
   const languages = useLanguagesStore((state) => state.languages);
   const { setSecondaryLanguagePreference } = useLanguage();
 
@@ -189,6 +197,7 @@ export default function RootLayout() {
         <meta name="description" content={metaDescription} />
       </Head>}
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <View style={{ flex: 1 }}>
         <Stack>
         <Stack.Screen name="(public)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
@@ -205,6 +214,9 @@ export default function RootLayout() {
         <Stack.Screen name="privacy" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" />
       </Stack>
+      <Walkthrough />
+      {pathname !== '/privacy' && <ProductConsent language={pathname === '/empieza' ? 'es' : pathname === '/bn/start' ? 'bn' : undefined} />}
+      </View>
       <StatusBar style="auto" />
     </ThemeProvider>
     </>

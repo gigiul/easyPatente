@@ -1,38 +1,36 @@
-# Onboarding dopo il login e attivazione
+# Onboarding e attivazione
 
-Specifica di implementazione · seconda PR verso `development` · branch `codex/onboarding-activation`. Partire da development dopo l'integrazione del [contratto tracking](TRACKING_AND_OBSERVABILITY.md). La demo e il suo stato persistente devono funzionare anche con analytics rifiutate o spente.
+## Specifica aggiornata il 7 dicembre 2026
 
-Il nuovo iscritto prova una domanda, capisce la risposta nella lingua scelta e trova una prima esercitazione. La metrica principale è la quota di nuovi iscritti osservabili che completa un modulo reale entro sette giorni dal primo login. Misurare separatamente completamento del tutorial e apertura del modulo. L'acquisizione prima del login appartiene al piano tracking.
+La guida è un walkthrough sulla UI effettiva. Si usa il primo modulo della prima categoria attiva gratuita, ordinata dal catalogo. Il percorso parte dalla Home, evidenzia la categoria, richiede il tap sulla categoria e sul primo modulo, quindi spiega i comandi nella schermata quiz reale. La precedente domanda fittizia è sostituita da questo percorso. La guida esclude AI, generazione di spiegazioni e audio remoto.
 
-## O1 · Ingresso, stato, ripresa e replay
+## Percorso verificabile
 
-1. Creare con la CLI una migrazione per lo stato funzionale per account e versione del tutorial. Chiave unica (utente, versione), stato in_progress/completed/skipped, ultimo step 1–4, data aggiornamento server. Derivare l'utente da Auth, consentire lettura e transizioni solo sul proprio stato, eliminare con l'account. Prevedere una transizione atomica che impedisca a una vecchia schermata di riaprire un percorso terminato da un altro dispositivo.
-2. Conservare per ambiente e versione un istante UTC di prima attivazione. Il flag autenticato `onboarding_v1` controlla la proposta automatica. Riattivare dopo un rollback conserva il cutoff iniziale. Sono eleggibili gli account creati da quell'istante che arrivano nella Home autenticata e non hanno completato o saltato la versione. Gli account precedenti hanno accesso al replay da Profilo.
-3. In `app/_layout.tsx` coordinare sessione, profilo, lingua e flag caricati prima di decidere l'ingresso. Oggi anche `app/login.tsx` naviga alle tab dopo il login. Consolidare la decisione e preservare la destinazione autorizzata per chi arriva su un deep link. Quiz, esame, checkout e pagine legali non devono essere intercettati. Proporre la demo al prossimo ingresso ordinario in Home. Se lo stato non è raggiungibile, mostrare la Home.
-4. Alla prima apertura registrare in_progress. Aggiornare il checkpoint dopo ogni passaggio. Alla riapertura usare l'ultimo checkpoint confermato. Completamento e salto sono terminali per l'avvio automatico. Se la scrittura finale fallisce, conservare localmente l'intento per utente/versione e sincronizzarlo alla riconnessione, senza bloccare la navigazione. Non riutilizzare intenti di un altro account. Il replay ha stato transitorio separato e non modifica il risultato originale.
-5. Introdurre la route autenticata del tutorial nello stack Expo e la voce **Rivedi il tutorial** nel profilo. Gestire back nativo, refresh web e perdita di sessione con lo stesso controllo d'accesso delle altre route autenticate.
+1. Il nuovo account riceve la guida dopo il primo ingresso ordinario in Home, secondo il rollout onboarding_v1 esistente. Gli account precedenti usano Rivedi il tutorial nel profilo.
+2. Si evidenzia la categoria accessibile con bordo e oscuramento del resto della schermata. Il popup invita a toccare la card reale. Il tap porta ai moduli.
+3. Il primo modulo evidenziato si apre attraverso il suo normale controllo. Il quiz legge domande, immagini e lingue reali con i permessi della sessione.
+4. Il popup descrive testo, immagine e seconda lingua. La conferma evidenzia Vero/Falso e attende un tap sul comando reale. La correzione viene presentata con il componente ordinario. La guida evidenzia Avanti e, dopo il tap, la barra di avanzamento.
+5. Inizia il modulo apre la sessione ordinaria. Torna alla Home conclude la guida. Salta è sempre disponibile. Durante la guida le risposte rimangono in memoria e non inizializzano tentativi, progressi, errori o bozze reali. Il replay conserva un modulo già svolto o una bozza esistente.
 
-**Verifica O1.** Usare in Dev un iscritto appena prima e uno appena dopo il cutoff. Sul primo verificare replay manuale, sul secondo proposta automatica. Provare app chiusa allo step 2, cambio dispositivo, stato lento, scrittura tardiva, logout/login con altro account, quiz da deep link e ritorno Checkout. Nessun doppio redirect o riproposizione dopo salto confermato.
+## Implementazione
 
-## O2 · Quattro step con dati dimostrativi locali
+- store/walkthrough.ts conserva sessione, fase, riferimenti dei target e stato di navigazione della guida in memoria.
+- components/Walkthrough.tsx misura i target reali, costruisce il ritaglio interattivo, posiziona il popup entro il viewport e aggiorna le misure durante scroll e resize. La larghezza del popup è limitata anche su desktop.
+- app/onboarding.tsx risolve categoria e modulo usando le query esistenti, inizializza la guida e conduce alla schermata pertinente. Errori di caricamento offrono riprova e uscita.
+- Home, quizBatch e quiz registrano i target e fanno avanzare la guida dopo l'azione richiesta. Il parametro guided isola la persistenza del quiz anche dopo un reload. tourReplay conserva il contesto di replay nella ripresa.
+- useQuizProgression disabilita l'inizializzazione della sessione durante guided. useQuizSession usa un'identità di persistenza vuota durante la guida, mantenendo le risposte locali. Al passaggio alla sessione ordinaria riparte l'idratazione dai progressi effettivi.
+- Le sette indicazioni visive si raggruppano nelle quattro fasi già supportate dalla tabella onboarding e dal catalogo analytics. Gli eventi tutorial distinguono first_run e profile_replay e rispettano il consenso.
 
-| Step | Azioni e contenuti | Completamento osservabile |
-|---|---|---|
-| 1 · Orientamento | Presentare un obiettivo breve. Mostrare **Inizia** e **Salta** anche sul più piccolo schermo supportato | Inizia porta allo step 2. Salta salva skipped ed entra in Home |
-| 2 · Esempio | Domanda Vero/Falso marcata “Esempio”, chiave di risposta e testi editoriali locali IT/ES/BN. Controllare le tre versioni prima della release | Entrambe le risposte producono feedback e consentono di proseguire. Disabilitare il doppio tap durante la transizione |
-| 3 · Spiegazione | Aprire la spiegazione locale e, se presente, mostrare la lingua secondaria. Riutilizzare i componenti puramente visivi di quiz e studio | L'apertura funziona offline. Nessun permesso microfono, sintesi remota, richiesta AI, firma URL o download Storage |
-| 4 · Prima esercitazione | **Inizia il primo modulo** oppure **Vai alla Home**. Rendere esplicito il passaggio dall'esempio a un quiz reale | Entrambe concludono il tutorial. Solo la prima apre un modulo e può avviare un tentativo reale |
+## Ripresa e protezioni
 
-- Tenere la fixture separata da UUID e dataset reali. Il componente demo riceve dati e callback locali. Non montare hook che aprono una learning session, salvano bozze, caricano domande reali o registrano errori didattici. Le statistiche non devono ricevere una risposta al finto quiz.
-- Offrire **Indietro**, “Passo X di 4”, ordine di focus, etichette accessibili e feedback leggibile senza basarsi solo sul colore. Provare tastiera web, lettore di schermo, testo ingrandito e tema scuro. Applicare lingua primaria/secondaria già risolta dal layout, inclusi secondaria disattivata e sottodomini ES/BN.
-- Alla CTA finale riutilizzare `queries/categories.ts` per la prima categoria attiva gratuita ordinata per sort_order. Usare `fetchQuizBatchesByCategory` e l'ordine numerico esistente. Aprire `/quiz` con batchId e batchTitle come in `app/quizBatch.tsx`. Bloccare una seconda navigazione durante il caricamento. Se categoria o modulo mancano, l'accesso è cambiato o la rete fallisce, entrare in Home e permettere di scegliere manualmente un modulo.
+Il checkpoint funzionale conserva la fase 1–4 anche con analytics rifiutate. Un reload della guida nel quiz riparte dalla presentazione della domanda, con risposte temporanee azzerate. Il ritorno volontario alla Home non riattiva il percorso. Il cambio account termina la guida. Disattivare onboarding_v1 interrompe l'avvio automatico; il replay resta accessibile dal profilo.
 
-**Verifica O2.** Confrontare prima/dopo bozze, progressi, tentativi e registro errori su account sintetico e contare le chiamate ai servizi AI. Fare demo completa con uscita Home, salto e replay. Tutti i conteggi restano identici. Ripetere scegliendo il modulo reale e verificare batch e singola navigazione. Provare anche assenza moduli e perdita di rete alla CTA.
+## Consenso pubblico e impostazioni
 
-## O3 · Misurazione e rilascio
+ProductConsent è un popup modale animato dal basso, montato una sola volta nel layout. Login e signup mantengono il proprio form senza controlli privacy inseriti fra titolo e campi. La landing usa lo stesso popup. Privacy mostra lo stato e un comando per riaprire le preferenze. La chiusura del popup iniziale equivale a continuare senza statistiche; la chiusura delle impostazioni conserva la scelta corrente. L'inizializzazione aspetta la lettura delle preferenze prima di presentare il popup.
 
-- Usare esclusivamente gli eventi tutorial del catalogo T1, con entry_point first_run/profile_replay. Ogni transizione corrisponde a un evento, dopo i controlli di consenso. Il tap sull'ultima CTA, il begin reale e il submit reale sono tre fatti diversi. Il completamento del quiz arriva dal flusso learning, dopo il salvataggio confermato.
-- Per step mostrare raggiunti, passati allo step successivo, skip espliciti e percorsi senza avanzamento/completamento entro sette giorni. Separare i replay. Attivazione = nuovi account consenzienti con primo login e modulo reale completato entro 7 giorni / nuovi account consenzienti con primo login, nella stessa coorte matura. Dichiarare numerosità e copertura del consenso.
-- Rilasciare migrazione e client, poi impostare cutoff e flag in Dev. Dopo verifica distribuire in Prod con lo stesso ordine. Spegnere il flag ripristina l'ingresso ordinario senza cancellare i checkpoint. Gli stati onboarding e le evidenze di test non vanno copiati nei dump Dev → Prod.
+## Collaudo e rilascio Dev
 
-**Verifica O3 e uscita dalla PR.** Percorrere visita → signup → login → demo → primo modulo → completamento su web e APK in Dev. Con consenso attivo la dashboard riceve una singola attivazione anche dopo replay e retry del salvataggio. Con consenso rifiutato si studia e lo stato funzionale persiste, senza eventi analytics. Allegare confronto dei conteggi O2, prove di accessibilità, file modificati e risultati O1–O3. Riportare i confronti fra coorti come descrittivi. [Workflow di rilascio](../REPOSITORY_WORKFLOW.md)
+Verificare il percorso completo su desktop e 390×844, il primo accesso, il replay, Salta, Home finale, reload del modulo guidato e ingresso esplicito nel modulo reale. Confrontare tentativi, progressi ed errori prima e dopo la sola guida. Provare consenso iniziale su login e landing, chiusura, rifiuto persistente, accettazione, riapertura e revoca. Controllare che il link all'informativa sia nel popup e che la sua chiusura liberi il form.
+
+La modifica è solo client e usa le migrazioni funzionali esistenti. Rilascio attraverso development e preview Vercel. Il checkout Stripe resta nel branch dedicato.

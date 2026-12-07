@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { GuideTarget } from '@/components/Walkthrough';
+import { useWalkthrough } from '@/store/walkthrough';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -20,6 +22,8 @@ export default function HomeScreen() {
   const { categories, hardCategories, loading } = useCategories();
   const { isPremium: isUserPremium } = usePremiumStatus();
   const [activeTab, setActiveTab] = useState<ActiveTab>('categories');
+  const tour = useWalkthrough(s => s.session);
+  useEffect(() => { if (tour) setActiveTab('categories'); }, [tour]);
 
   const tabBg = useThemeColor({ light: '#F3F4F6', dark: '#1F2937' }, 'background');
   const tabActiveBg = useThemeColor({ light: '#FFFFFF', dark: '#374151' }, 'background');
@@ -35,12 +39,14 @@ export default function HomeScreen() {
 
   const handleCategoryPress = (categoryId: string, isCategoryPremium: boolean) => {
     if (isCategoryPremium && !isUserPremium) return;
+    if (tour && categoryId !== tour.categoryId) return;
+    if (tour) useWalkthrough.getState().advance('module');
 
     const allCategories = [...categories, ...hardCategories];
     const category = allCategories.find((c) => c.id === categoryId);
     router.push({
       pathname: '/quizBatch',
-      params: { categoryId, categoryName: category?.name },
+      params: { categoryId, categoryName: category?.name, ...(tour ? { guided: '1', tourReplay: tour.replay ? '1' : '0' } : {}) },
     });
   };
 
@@ -62,8 +68,9 @@ export default function HomeScreen() {
           const isLocked = category.is_premium && !isUserPremium;
 
           return (
+            <GuideTarget key={category.id} id={tour?.categoryId === category.id ? 'category' : undefined}>
             <Pressable
-              key={category.id}
+              accessibilityRole="button"
               style={({ pressed }) => [
                 styles.categoryRowCard,
                 { backgroundColor: cardBg, borderColor: cardBorder },
@@ -90,6 +97,7 @@ export default function HomeScreen() {
                 </View>
               )}
             </Pressable>
+            </GuideTarget>
           );
         })}
       </View>

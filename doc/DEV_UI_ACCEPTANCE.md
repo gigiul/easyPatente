@@ -13,7 +13,7 @@ Usare la preview Vercel associata all'ultimo commit di development, ricaricando 
 | Landing | Aprire /inizia, /empieza e /bn/start da una finestra privata. Controllare testi e resa dei caratteri bengalesi, menu, immagini, demo AI, FAQ, CTA e ritorno dalla registrazione. La demo AI è locale. Controllare assenza di tagli e scorrimento orizzontale a 360 px e con testo ingrandito. |
 | Consenso | Rifiutare e proseguire verso registrazione e studio. Ripetere accettando, poi revocare da Privacy. La preferenza deve essere modificabile e la piattaforma utilizzabile in entrambi i casi. Con rifiuto la rete deve mostrare zero richieste analytics. |
 | Accesso | Registrazione, login, refresh, logout e cambio account. Verificare che tutorial, lingua, consenso e messaggi non restino associati all'account precedente. |
-| Tutorial nuovo account | Percorrere i quattro passi, rispondere Vero/Falso, vedere spiegazione e seconda lingua, usare Indietro, chiudere e riprendere. Concludere con il primo modulo reale. Nessun loop di navigazione. |
+| Tutorial nuovo account | Seguire gli elementi evidenziati nella Home, aprire categoria e primo modulo, leggere i popup, rispondere con la barra reale e premere Avanti. Concludere sulla Home o iniziare esplicitamente il modulo reale. Nessun loop di navigazione. |
 | Salto e replay | Saltare il tutorial e riaprire l'app. Dal Profilo avviare il replay e concludere sulla Home. Le domande demo devono lasciare invariati tentativi e progressi reali. |
 | Esercitazione e Studio | Aprire categorie Free, svolgere un modulo, controllare immagini, spiegazioni, lingua secondaria, avanzamento e salvataggio finale. Tornare allo Studio e verificare posizione e progresso. |
 | Esame e ripasso | Avviare esame, concludere e aprire risultato, errori e statistiche. Controllare che menu, modali e ritorni funzionino anche dopo refresh. |
@@ -49,7 +49,7 @@ Verifica Chrome con sessione Dev già autenticata su localhost:5432, mobile 390�
 
 La preview pubblicata mostrava una regressione dopo la separazione Stripe: productAvailable leggeva il solo EXPO_PUBLIC_PRODUCT_ANALYTICS, ignorando extra.productAnalyticsEnabled impostato per le preview. Ripristinata la lettura del flag di configurazione. Il consenso è stato verificato su un'origine locale separata senza login, con banner iniziale, rifiuto persistente dopo reload, accettazione da Privacy e successiva revoca con stato Statistiche disattivate. La preferenza dell'account esistente è stata conservata.
 
-Difetti visivi ancora da rifinire prima dell'accettazione UI completa:
+Rilievi della prima verifica, superati dalla revisione popup/walkthrough descritta sotto:
 
 - Il consenso sulla landing è inserito dopo il blocco iniziale. A 390×844 i suoi pulsanti richiedono scorrimento. Renderlo raggiungibile dalla prima schermata mantenendo pari evidenza per entrambe le scelte.
 - Il tutorial desktop usa tutta la larghezza della finestra con molto spazio vuoto. Definire un contenitore con larghezza massima e spaziature responsive.
@@ -57,3 +57,8 @@ Difetti visivi ancora da rifinire prima dell'accettazione UI completa:
 - Nel tutorial le due spiegazioni sono una sotto l'altra con lo stesso trattamento. Aggiungere etichette delle lingue e una separazione visiva.
 
 Il controllo copre il tema scuro dell'account e le lingue IT/BN del tutorial. Restano da estendere tema chiaro, interfaccia ES/BN, testo ingrandito e tastiera/screen reader. Typecheck, catalogo eventi ed export web sono passati dopo il ripristino del flag.
+
+
+## Nuova UI del consenso e walkthrough
+
+La revisione del 7 dicembre sostituisce il banner inserito nel form con un popup dal basso. Il link all'informativa appartiene al popup e scompare con esso. Il tutorial usa categorie, moduli e quiz reali con spotlight e popup contestuali. Le risposte della guida sono temporanee. Collaudo Chrome desktop e mobile 390×844 con account Dev sintetico: avvio automatico dopo il primo login, categoria, modulo, domanda reale, scelta Vero/Falso, feedback e Avanti verificati. Dopo la sola guida risultano zero tentativi e zero righe di progresso, con stato onboarding completed. Verificati replay, Salta dal modulo, ritorno Home finale e recupero dopo reload della route guidata. Il pulsante Inizia il modulo apre la prima domanda senza risposte precompilate; solo allora il database registra un tentativo e una riga di progresso. Account sintetico e dati collegati eliminati, con conteggi finali a zero. Il collaudo usa il bundle web locale con backend Dev; le build native richiedono un passaggio su dispositivo. Typecheck, lint senza errori, catalogo eventi ed export web superati.

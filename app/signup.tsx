@@ -1,6 +1,5 @@
 import {track} from '@/lib/productAnalytics';
 import {useRef} from 'react';
-import { ProductConsent } from '@/components/ProductConsent';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -93,7 +92,6 @@ export default function SignUpScreen() {
           <ThemedText style={styles.subtitle}>{t('auth.signup.subtitle')}</ThemedText>
         </View>
 
-        <ProductConsent />
         <View style={styles.form}>
           {error && (
             <View style={[styles.errorContainer, { backgroundColor: errorBackgroundColor }]}>
