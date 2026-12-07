@@ -41,3 +41,19 @@ L'audit npm segnala 50 dipendenze vulnerabili, incluse due segnalazioni critiche
 Il 7 dicembre 2026 la cronologia di development è ricostruita escludendo l'implementazione Stripe. Il branch codex/stripe-monetization contiene il codice dei pagamenti su questa nuova base. Development mantiene tracking, onboarding, landing e voce con ticket. I controlli Premium manuali preesistenti restano disponibili.
 
 La migrazione 20261203230321_premium_billing.sql è conservata come storico di schema già applicato su Dev. Questo mantiene utilizzabili migration list e db push senza rimuovere dati billing o modificare la cronologia del database. Le funzioni Stripe già distribuite su Dev sono inattive per le nuove vendite tramite il flag premium_checkout spento. Il loro codice applicativo è nel branch Stripe. Quando si integra Stripe, lo schema viene riconosciuto come già applicato. Un'eventuale disinstallazione del backend è un'operazione distinta da questa separazione Git.
+
+
+## Controllo browser del 7 dicembre 2026
+
+Verifica Chrome con sessione Dev già autenticata su localhost:5432, mobile 390×844 e desktop 1440×900. Il server locale era spento ed è stato riavviato sull'export corrente. La scheda precedente aveva ancora il bundle in memoria. Replay dal profilo, risposta errata su mobile, risposta corretta su desktop, apertura della spiegazione IT/BN, quattro passi e uscita sulla Home verificati. Il test ha usato il replay e non ha aperto un modulo reale. Profilo e sessione autenticata ripristinati al termine.
+
+La preview pubblicata mostrava una regressione dopo la separazione Stripe: productAvailable leggeva il solo EXPO_PUBLIC_PRODUCT_ANALYTICS, ignorando extra.productAnalyticsEnabled impostato per le preview. Ripristinata la lettura del flag di configurazione. Il consenso è stato verificato su un'origine locale separata senza login, con banner iniziale, rifiuto persistente dopo reload, accettazione da Privacy e successiva revoca con stato Statistiche disattivate. La preferenza dell'account esistente è stata conservata.
+
+Difetti visivi ancora da rifinire prima dell'accettazione UI completa:
+
+- Il consenso sulla landing è inserito dopo il blocco iniziale. A 390×844 i suoi pulsanti richiedono scorrimento. Renderlo raggiungibile dalla prima schermata mantenendo pari evidenza per entrambe le scelte.
+- Il tutorial desktop usa tutta la larghezza della finestra con molto spazio vuoto. Definire un contenitore con larghezza massima e spaziature responsive.
+- Inizia, Continua, Indietro e Salta hanno tutti lo stesso stile blu. Distinguere azione primaria e secondarie e rendere più evidente la risposta selezionata.
+- Nel tutorial le due spiegazioni sono una sotto l'altra con lo stesso trattamento. Aggiungere etichette delle lingue e una separazione visiva.
+
+Il controllo copre il tema scuro dell'account e le lingue IT/BN del tutorial. Restano da estendere tema chiaro, interfaccia ES/BN, testo ingrandito e tastiera/screen reader. Typecheck, catalogo eventi ed export web sono passati dopo il ripristino del flag.
