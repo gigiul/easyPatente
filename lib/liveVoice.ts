@@ -1,10 +1,10 @@
 // Session manager della chat vocale (client): handshake con la edge function
-// `live` (auth via ?access_token), forwarding dei messaggi Live API, gestione
+// `live` (ticket monouso via ?ticket), forwarding dei messaggi Live API, gestione
 // stato in voice store, persistenza locale dei turni in chat store.
 // Protocollo: doc/PLAN_VOICE_CHAT.md §Fase 2/3.
 
 import { createLiveAudio, type LiveAudioIO } from '@/lib/liveAudio';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUrl } from '@/lib/supabase';
 import { useChatStore } from '@/store/chat';
 import { useVoiceStore, type VoiceErrorCode } from '@/store/voice';
 
@@ -29,6 +29,7 @@ let intentionalClose = false;
 let reconnectAttempts = 0;
 let authTimer: ReturnType<typeof setTimeout> | null = null;
 let micStarted = false;
+let connectionGeneration = 0;
 
 function finalizeTurn() {
   const { userTranscript, assistantTranscript } = useVoiceStore.getState();
@@ -47,6 +48,7 @@ function teardownAudio() {
 }
 
 function endSession(error: VoiceErrorCode | null = null) {
+  connectionGeneration++;
   intentionalClose = true;
   if (authTimer) { clearTimeout(authTimer); authTimer = null; }
   finalizeTurn();
@@ -66,27 +68,42 @@ async function openSession() {
   const store = useVoiceStore.getState();
   store.setStatus('connecting');
 
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.access_token) {
-    endSession('auth');
+  const generation = ++connectionGeneration;
+  let ticket: string;
+  try {
+    const { data, error } = await supabase.functions.invoke('live', { body: {} });
+    if (generation !== connectionGeneration) return;
+    if (error || typeof data?.ticket !== 'string') {
+      const status = error?.context?.status;
+      endSession(status === 401 ? 'auth' : status === 403 ? 'notEnabled' : status === 429 ? 'rateLimit' : 'connection');
+      return;
+    }
+    ticket = data.ticket;
+  } catch {
+    if (generation === connectionGeneration) endSession('connection');
     return;
   }
 
-  const base = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-  const url = `${base.replace(/^http/, 'ws')}/functions/v1/live?access_token=${encodeURIComponent(session.access_token)}`;
-  ws = new WebSocket(url);
+  const url = new URL('/functions/v1/live', supabaseUrl);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.searchParams.set('ticket', ticket);
+  ws = new WebSocket(url.toString());
 
   authTimer = setTimeout(() => {
     if (useVoiceStore.getState().status === 'connecting') endSession('connection');
   }, AUTH_TIMEOUT_MS);
 
   ws.onopen = () => {
+    if (generation !== connectionGeneration) return;
     send({ hello: { lang_code: langCode, question_id: questionId, history: [] } });
   };
 
-  ws.onmessage = (event) => handleMessage(event.data);
+  ws.onmessage = (event) => {
+    if (generation === connectionGeneration) handleMessage(event.data);
+  };
 
   ws.onclose = (event: CloseEvent) => {
+    if (generation !== connectionGeneration) return;
     if (authTimer) { clearTimeout(authTimer); authTimer = null; }
     const wasIntentional = intentionalClose;
     ws = null;
@@ -217,7 +234,7 @@ async function startMic() {
 export async function startVoiceSession(
   opts: { questionId?: string | null; lang?: string } = {},
 ): Promise<boolean> {
-  if (ws) stopVoiceSession();
+  stopVoiceSession();
   questionId = opts.questionId ?? useChatStore.getState().questionId;
   langCode = opts.lang ?? langCode;
   intentionalClose = false;
@@ -230,7 +247,7 @@ export async function startVoiceSession(
     error: null,
   });
   await openSession();
-  return true;
+  return useVoiceStore.getState().active;
 }
 
 /** Chiude la sessione (utente o errore lato client). */
