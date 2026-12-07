@@ -609,3 +609,11 @@
     transition: none !important;
   }
 }
+
+.epChatDemo { display: flex; align-items: center; gap: 20px; padding: 18px; border-radius: 22px; background: #e8efe7; border: 1px solid #c9d6cb; }
+.epChatVideo { width: min(45%, 220px); height: auto; aspect-ratio: 9 / 16; border-radius: 14px; background: #14283b; flex-shrink: 0; }
+.epChatTranscript { display: grid; gap: 14px; font-size: 15px; line-height: 1.55; }
+.epChatTranscript strong { font-size: 19px; line-height: 1.3; }
+.epChatTranscript p { margin: 0; }
+.epDemoBadge { font-size: 11px; font-weight: 700; color: #39704d; text-transform: uppercase; letter-spacing: .05em; }
+@media (max-width: 500px) { .epChatDemo { gap: 13px; padding: 12px; align-items: flex-start; } .epChatVideo { width: 43%; } .epChatTranscript { gap: 8px; font-size: 13px; } .epChatTranscript strong { font-size: 15px; } .epDemoBadge { font-size: 9px; } }

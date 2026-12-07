@@ -19,7 +19,7 @@ export default function Landing({ language }: { language: LandingLanguage }) {
   const t = copy[language];
   const canonical = SITE_BASES[language] + landingPaths[language];
   const [answer, setAnswer] = useState<boolean | null>(null);
-  const [prompt, setPrompt] = useState<number | null>(null);
+  const aiSeen = useRef(false);
   const [source, setSource] = useState<ReturnType<typeof campaignAtEntry>>(null);
   const [ownDomain, setOwnDomain] = useState(false);
   const tracking = useSyncExternalStore(subscribeChoice, canTrack, disabled);
@@ -46,15 +46,15 @@ export default function Landing({ language }: { language: LandingLanguage }) {
     if (answer === null) track('landing_action', { action: 'quiz_answered' });
     setAnswer(value);
   }
-  function explain(index: number) {
-    if (prompt === null) track('landing_action', { action: 'ai_opened' });
-    setPrompt(index);
+  function explain() {
+    if (!aiSeen.current) track('landing_action', { action: 'ai_opened' });
+    aiSeen.current = true;
   }
   const brand = (
     <>
       <img src="/landing/brand.webp" width="38" height="38" alt="" />
       <span>
-        easy<b>Patente</b>
+        quiz<b>Patente</b>
       </span>
     </>
   );
@@ -64,7 +64,7 @@ export default function Landing({ language }: { language: LandingLanguage }) {
       <Head>
         <html lang={language} />
         <title>
-          {t.title} {t.accent} | easyPatente
+          {t.title} {t.accent} | quizPatente
         </title>
         <meta name="description" content={t.description} />
         <link rel="canonical" href={canonical} />
@@ -165,7 +165,7 @@ export default function Landing({ language }: { language: LandingLanguage }) {
             {answer !== null && (
               <div className="epFeedback" role="status">
                 <b>{answer ? t.correct : t.wrong}</b> {t.solution}{' '}
-                <a href="#assistente" onClick={() => explain(0)}>
+                <a href="#assistente" onClick={explain}>
                   {t.why} →
                 </a>
               </div>
@@ -185,24 +185,14 @@ export default function Landing({ language }: { language: LandingLanguage }) {
           </h2>
           <p>{t.aiIntro}</p>
         </div>
-        <div className="epChat">
-          <div className="epChatHead">
-            <span className="epSpark">✦</span>
-            <strong>{t.ai}</strong>
-            <small>{t.demo}</small>
+        <div className="epChatDemo">
+          <video className="epChatVideo" controls playsInline preload="metadata" onPlay={explain}
+            aria-label={t.demo} src="/landing/chat-ai-demo.mp4" />
+          <div className="epChatTranscript">
+            <span className="epDemoBadge">✦ {t.demo}</span>
+            <strong>{t.demoQuestion}</strong>
+            <p>{t.demoAnswer}</p>
           </div>
-          <div className="epPrompts">
-            {t.prompts.map((q, i) => (
-              <button key={q} aria-pressed={prompt === i} onClick={() => explain(i)}>
-                {q} <span aria-hidden="true">↗</span>
-              </button>
-            ))}
-          </div>
-          {prompt !== null && (
-            <p className="epReply" role="status">
-              {t.replies[prompt]}
-            </p>
-          )}
         </div>
       </section>
       <section className="epLast">

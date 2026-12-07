@@ -19,6 +19,7 @@
     "dist",
     "android",
     "ios",
-    "supabase/functions"
+    "supabase/functions",
+    "media/landing-chat-ai"
   ]
 }
