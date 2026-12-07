@@ -129,7 +129,7 @@ export default function RootLayout() {
         destination.current=null;
       }
     } else {
-      if (!inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
+      if (!(firstSegment==='premiumReturn' && params.native==='1') && !inLoginScreen && !inSignupScreen && !inTermsScreen && !inPrivacyScreen) {
         if(['/quiz','/examQuiz','/premiumReturn','/studyModule'].includes(pathname))
           destination.current={pathname,params} as Href;
         const campaign = campaignAtEntry();

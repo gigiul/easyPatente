@@ -62,7 +62,8 @@ export async function guardChatUser(
     .eq("id", userId)
     .single();
 
-  if (!profile || !profile.has_ai) {
+  const paid=profile && !profile.has_ai ? await supabase.rpc('billing_paid_for',{uid:userId}) : null;
+  if (!profile || (!profile.has_ai && paid?.data!==true)) {
     return {
       ok: false,
       status: 403,

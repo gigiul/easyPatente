@@ -36,3 +36,13 @@ Il nuovo iscritto prova una domanda, capisce la risposta nella lingua scelta e t
 - Rilasciare migrazione e client, poi impostare cutoff e flag in Dev. Dopo verifica distribuire in Prod con lo stesso ordine. Spegnere il flag ripristina l'ingresso ordinario senza cancellare i checkpoint. Gli stati onboarding e le evidenze di test non vanno copiati nei dump Dev → Prod.
 
 **Verifica O3 e uscita dalla PR.** Percorrere visita → signup → login → demo → primo modulo → completamento su web e APK in Dev. Con consenso attivo la dashboard riceve una singola attivazione anche dopo replay e retry del salvataggio. Con consenso rifiutato si studia e lo stato funzionale persiste, senza eventi analytics. Allegare confronto dei conteggi O2, prove di accessibilità, file modificati e risultati O1–O3. Riportare i confronti fra coorti come descrittivi. [Workflow di rilascio](../REPOSITORY_WORKFLOW.md)
+
+### Collaudo manuale su Dev
+
+- [ ] Con un nuovo account creato dopo l'attivazione, completare i quattro passi, provare Vero/Falso e cambiare lingua IT/ES/BN. Alla fine scegliere **Inizia il primo modulo** e verificare categoria gratuita e modulo corretto.
+- [ ] Ripetere con un nuovo account e **Salta**. Alla successiva apertura deve comparire la Home.
+- [ ] Chiudere durante un passo e riaprire: deve riprendere dal passo salvato.
+- [ ] Con un account esistente scegliere **Rivedi il tutorial** dal profilo. La demo deve lasciare invariati progressi, errori e statistiche personali. Un account esistente entra normalmente nella Home.
+- [ ] Ripetere con consenso analytics rifiutato, PWA e APK Dev. La stessa esperienza deve restare disponibile.
+
+Il completamento del tutorial e del primo modulo è già stato collaudato sul web. Sull'APK la demo completata con consenso rifiutato ha prodotto zero eventi analytics e zero tentativi reali.

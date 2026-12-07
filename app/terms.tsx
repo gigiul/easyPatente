@@ -1,3 +1,4 @@
+import {useTranslation} from '@/hooks/useTranslation';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -8,6 +9,7 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 
 export default function TermsScreen() {
   const router = useRouter();
+  const {t}=useTranslation();
 
   const backgroundColor = useThemeColor({}, 'background');
   const cardBackgroundColor = useThemeColor({ light: '#FFFFFF', dark: '#1F2937' }, 'background');
@@ -117,6 +119,7 @@ export default function TermsScreen() {
         </View>
 
         <View style={{ height: 40 }} />
+      <ThemedText style={styles.paragraph}>{t('billing.terms')}</ThemedText>
       </ScrollView>
     </ThemedView>
   );

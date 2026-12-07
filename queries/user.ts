@@ -69,7 +69,12 @@ export async function updateUserLanguages(primary: string | null, secondary: str
 
 export async function deleteUserAccount() {
   const userId = useUserProfileStore.getState().user?.id;
-  const { error } = await supabase.rpc('delete_user_account');
-  if (error) throw error;
+  let {error}=await supabase.rpc('delete_user_account');
+  if(error?.message.includes('billing_deletion_required')){
+    const prepared=await supabase.functions.invoke('billing-delete',{body:{}});
+    if(prepared.error)throw prepared.error;
+    ({error}=await supabase.rpc('delete_user_account'));
+  }
+  if(error)throw error;
   if (userId) await clearQuizDrafts(userId);
 }

@@ -94,3 +94,7 @@ Con il consenso misuriamo provenienza, uso delle funzioni e conversione tramite 
 Eventuali modifiche alla presente informativa saranno pubblicate all'interno dell'applicazione e su questa pagina con indicazione della data di aggiornamento.
 
 I fornitori infrastrutturali Supabase e Vercel possono trattare log tecnici per erogazione e sicurezza, secondo la configurazione dei rispettivi progetti. La diagnostica operativa dell'app registra conteggi per ora, operazione, stato e fascia di latenza per 30 giorni. I report di prodotto giornalieri a gruppi di almeno cinque persone possono essere conservati fino a dodici mesi. Puoi chiedere accesso, esportazione o cancellazione attraverso i recapiti del titolare indicati sopra.
+
+## Pagamenti
+
+Per l'acquisto Stripe riceve i dati necessari al pagamento direttamente tramite Checkout. Il servizio conserva i riferimenti commerciali e i periodi di accesso per eseguire il contratto. Al momento dell'eliminazione account vengono prima interrotti i rinnovi e poi disassociate le registrazioni commerciali soggette agli obblighi applicabili.

@@ -61,3 +61,7 @@ Ci riserviamo il diritto di aggiornare, modificare o sospendere funzionalità de
 
 ### 9. Legge Applicabile e Foro Competente
 I presenti Termini sono disciplinati e interpretati in conformità alla legge italiana. Per quanto riguarda gli utenti consumatori, si applicano le disposizioni imperative del Codice del Consumo (D.Lgs. 206/2005) e il foro competente è quello del luogo di residenza o domicilio del consumatore, come previsto dalla normativa vigente.
+
+## Acquisti Premium
+
+Il mensile costa 10 € con rinnovo automatico. La disdetta dal portale conserva il periodo già pagato. Il pass da 50 € copre sei mesi di calendario con pagamento unico. Checkout mostra prezzo e condizioni prima del pagamento. Il servizio collega l'acquisto all'account dopo la conferma di Stripe.
