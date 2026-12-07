@@ -1,0 +1,43 @@
+# Collaudo UI Dev del 7 dicembre 2026
+
+Integrazione di tracking, onboarding, landing, reset dispositivo e ticket voce nel branch development. La variante nativa della voce è inclusa. NETWORK_OBFUSCATION resta un documento locale escluso dal commit.
+
+## Preparazione
+
+Usare la preview Vercel associata all'ultimo commit di development, ricaricando completamente la pagina. Provare telefono e desktop, tema chiaro e scuro, IT/ES/BN. Per i flussi Free e il primo ingresso usare un nuovo account sintetico. L'account amministrativo esistente serve per la dashboard e il replay del tutorial. Registrare pagina, lingua, dispositivo, risultato atteso, risultato osservato e screenshot degli eventuali difetti.
+
+## Percorsi da verificare
+
+| Percorso | Azioni e risultato atteso |
+|---|---|
+| Landing | Aprire /inizia, /empieza e /bn/start da una finestra privata. Controllare testi e resa dei caratteri bengalesi, menu, immagini, demo AI, FAQ, CTA e ritorno dalla registrazione. La demo AI è locale. Controllare assenza di tagli e scorrimento orizzontale a 360 px e con testo ingrandito. |
+| Consenso | Rifiutare e proseguire verso registrazione e studio. Ripetere accettando, poi revocare da Privacy. La preferenza deve essere modificabile e la piattaforma utilizzabile in entrambi i casi. Con rifiuto la rete deve mostrare zero richieste analytics. |
+| Accesso | Registrazione, login, refresh, logout e cambio account. Verificare che tutorial, lingua, consenso e messaggi non restino associati all'account precedente. |
+| Tutorial nuovo account | Percorrere i quattro passi, rispondere Vero/Falso, vedere spiegazione e seconda lingua, usare Indietro, chiudere e riprendere. Concludere con il primo modulo reale. Nessun loop di navigazione. |
+| Salto e replay | Saltare il tutorial e riaprire l'app. Dal Profilo avviare il replay e concludere sulla Home. Le domande demo devono lasciare invariati tentativi e progressi reali. |
+| Esercitazione e Studio | Aprire categorie Free, svolgere un modulo, controllare immagini, spiegazioni, lingua secondaria, avanzamento e salvataggio finale. Tornare allo Studio e verificare posizione e progresso. |
+| Esame e ripasso | Avviare esame, concludere e aprire risultato, errori e statistiche. Controllare che menu, modali e ritorni funzionino anche dopo refresh. |
+| Chat e voce web | Con account AI autorizzato inviare testo e aprire voce. Provare permesso microfono negato e accettato, risposta audio, interruzione, stop e riapertura, navigazione fuori chat e riconnessione. Il microfono deve spegnersi allo stop. Nel WebSocket deve comparire ticket, senza access_token. |
+| Voce Android | Usare una nuova development build o un APK ricostruito che includa il modulo audio nativo. Verificare permessi, cattura, riproduzione, interruzione della risposta e chiusura. Expo Go e gli APK precedenti richiedono un aggiornamento. |
+| Dashboard | Aprire /productDashboard con l'account Dev autorizzato, cambiare 7/28 giorni, controllare stati vuoti e conteggi dopo azioni consenzienti. Un account ordinario deve ricevere diniego. I segmenti piccoli possono essere soppressi. |
+| PWA | Installare o aggiornare la PWA. Provare login, refresh, navigazione, consenso e microfono dalla finestra standalone. |
+
+## Stato e verifiche ancora necessarie
+
+Dev ha product_analytics, operational_metrics, onboarding_v1, chat e voice attivi. Premium Stripe è sviluppato nel branch codex/stripe-monetization. Le migrazioni locali risultano allineate al database Dev al momento dell'integrazione.
+
+
+Per la voce distribuire il gestore live con ticket insieme al client aggiornato. Le build precedenti usano un protocollo diverso. Promozione su main e Prod da pianificare dopo questo collaudo.
+
+
+## Verifiche automatiche dell'integrazione
+
+
+L'audit npm segnala 50 dipendenze vulnerabili, incluse due segnalazioni critiche su cross-spawn e shell-quote. Il dato riguarda l'albero delle dipendenze e richiede una revisione dedicata della raggiungibilità e degli aggiornamenti compatibili. Questa integrazione conserva il lockfile risultante dal merge.
+
+
+## Separazione Stripe
+
+Il 7 dicembre 2026 la cronologia di development è ricostruita escludendo l'implementazione Stripe. Il branch codex/stripe-monetization contiene il codice dei pagamenti su questa nuova base. Development mantiene tracking, onboarding, landing e voce con ticket. I controlli Premium manuali preesistenti restano disponibili.
+
+La migrazione 20261203230321_premium_billing.sql è conservata come storico di schema già applicato su Dev. Questo mantiene utilizzabili migration list e db push senza rimuovere dati billing o modificare la cronologia del database. Le funzioni Stripe già distribuite su Dev sono inattive per le nuove vendite tramite il flag premium_checkout spento. Il loro codice applicativo è nel branch Stripe. Quando si integra Stripe, lo schema viene riconosciuto come già applicato. Un'eventuale disinstallazione del backend è un'operazione distinta da questa separazione Git.

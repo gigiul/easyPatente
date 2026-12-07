@@ -40,3 +40,8 @@ Gli upgrade della piattaforma sono separati dai merge Git e richiedono una
 finestra di fermo concordata.
 
 `doc/plans/NETWORK_OBFUSCATION.md` rimane locale e fuori da questi commit.
+
+
+## Premium Stripe in sviluppo
+
+Dal 7 dicembre 2026 il codice dei pagamenti è isolato in codex/stripe-monetization. Development include tracking, onboarding, landing e voce con ticket. La cronologia precedente all'integrazione accidentale è ricostruita. La migrazione billing già applicata resta versionata per compatibilità con il database Dev. Il checkout resta disabilitato fino all'integrazione esplicita del branch Stripe e al collaudo Test Mode.
