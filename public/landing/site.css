@@ -617,3 +617,22 @@
 .epChatTranscript p { margin: 0; }
 .epDemoBadge { font-size: 11px; font-weight: 700; color: #39704d; text-transform: uppercase; letter-spacing: .05em; }
 @media (max-width: 500px) { .epChatDemo { gap: 13px; padding: 12px; align-items: flex-start; } .epChatVideo { width: 43%; } .epChatTranscript { gap: 8px; font-size: 13px; } .epChatTranscript strong { font-size: 15px; } .epDemoBadge { font-size: 9px; } }
+
+.epConversation { overflow: hidden; border: 1px solid #c9d6cb; border-radius: 22px; background: #f3f6ed; box-shadow: 0 16px 40px rgba(30, 65, 45, .08); }
+.epConversationHead { display: flex; align-items: center; gap: 12px; padding: 18px 20px; background: #fffefa; border-bottom: 1px solid #dfe8dc; }
+.epConversationIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #19583e; color: #def5b3; font-size: 24px; flex-shrink: 0; }
+.epConversationHead strong, .epConversationHead small { display: block; }
+.epConversationHead strong { font-size: 15px; }
+.epConversationHead small { color: #647a69; font-size: 11px; }
+.epConversationStatus { margin-left: auto; color: #77aa7d; font-size: 12px; }
+.epConversationBody { display: flex; flex-direction: column; gap: 16px; padding: 22px; }
+.epConversationContext { text-align: center; color: #667c6a; font-size: 12px; margin: 0 !important; }
+.epConversationQuestion { align-self: flex-end; max-width: 90%; background: #d7e9c6; border-radius: 18px 18px 4px 18px; padding: 14px 17px; }
+.epConversationQuestion span, .epConversationAnswer span { display: block; font-size: 11px; font-weight: 700; color: #53725b; margin-bottom: 5px; }
+.epConversationQuestion p, .epConversationAnswer p { font-size: 16px; line-height: 1.5; margin: 0 !important; }
+.epConversationAnswer { align-self: flex-start; max-width: 95%; background: white; border: 1px solid #dce7da; border-radius: 18px 18px 18px 4px; padding: 16px 18px; }
+.epConversationAnswer span { color: #19583e; }
+.epConversationButton { align-self: flex-start; border: 0; border-radius: 12px; padding: 13px 17px; background: #19583e; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.epConversationButton span { margin-left: 8px; }
+.epConversationButton:focus-visible { outline: 3px solid #77aa7d; outline-offset: 3px; }
+@media (max-width: 500px) { .epConversationBody { padding: 17px; } .epConversationQuestion, .epConversationAnswer { max-width: 100%; } .epConversationQuestion p, .epConversationAnswer p { font-size: 15px; } }

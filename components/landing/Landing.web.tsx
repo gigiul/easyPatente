@@ -20,6 +20,7 @@ export default function Landing({ language }: { language: LandingLanguage }) {
   const canonical = SITE_BASES[language] + landingPaths[language];
   const [answer, setAnswer] = useState<boolean | null>(null);
   const aiSeen = useRef(false);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [source, setSource] = useState<ReturnType<typeof campaignAtEntry>>(null);
   const [ownDomain, setOwnDomain] = useState(false);
   const tracking = useSyncExternalStore(subscribeChoice, canTrack, disabled);
@@ -49,6 +50,7 @@ export default function Landing({ language }: { language: LandingLanguage }) {
   function explain() {
     if (!aiSeen.current) track('landing_action', { action: 'ai_opened' });
     aiSeen.current = true;
+    setDemoOpen(true);
   }
   const brand = (
     <>
@@ -165,7 +167,7 @@ export default function Landing({ language }: { language: LandingLanguage }) {
             {answer !== null && (
               <div className="epFeedback" role="status">
                 <b>{answer ? t.correct : t.wrong}</b> {t.solution}{' '}
-                <a href="#assistente" onClick={explain}>
+                <a href="#demo-ai" onClick={explain}>
                   {t.why} →
                 </a>
               </div>
@@ -185,13 +187,25 @@ export default function Landing({ language }: { language: LandingLanguage }) {
           </h2>
           <p>{t.aiIntro}</p>
         </div>
-        <div className="epChatDemo">
-          <video className="epChatVideo" controls playsInline preload="metadata" onPlay={explain}
-            aria-label={t.demo} src="/landing/chat-ai-demo.mp4" />
-          <div className="epChatTranscript">
-            <span className="epDemoBadge">✦ {t.demo}</span>
-            <strong>{t.demoQuestion}</strong>
-            <p>{t.demoAnswer}</p>
+        <div id="demo-ai" className="epConversation">
+          <div className="epConversationHead">
+            <span className="epConversationIcon" aria-hidden="true">✦</span>
+            <div><strong>{t.demoTutor}</strong><small>{t.demo}</small></div>
+            <span className="epConversationStatus" aria-hidden="true">●</span>
+          </div>
+          <div className="epConversationBody">
+            <p className="epConversationContext">{t.demoContext}</p>
+            <div className="epConversationQuestion"><span>{t.demoYou}</span><p>{t.prompts[0]}</p></div>
+            {demoOpen ? (
+              <div className="epConversationAnswer" role="status">
+                <span>✦ {t.demoTutor}</span>
+                <p>{t.replies[0]}</p>
+              </div>
+            ) : (
+              <button type="button" className="epConversationButton" onClick={explain}>
+                ✦ {t.demoOpen} <span aria-hidden="true">→</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
