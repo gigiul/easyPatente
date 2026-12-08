@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import { ProductConsent } from '@/components/ProductConsent';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -9,6 +10,7 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 
 export default function PrivacyScreen() {
   const router = useRouter();
+  const {t}=useTranslation();
 
   const backgroundColor = useThemeColor({}, 'background');
   const cardBackgroundColor = useThemeColor({ light: '#FFFFFF', dark: '#1F2937' }, 'background');
@@ -133,6 +135,7 @@ export default function PrivacyScreen() {
           </ThemedText>
         </View>
 
+        <ThemedText style={styles.paragraph}>{t("tracking.guideNotice")}</ThemedText>
         <ProductConsent settings />
         <View style={{ height: 40 }} />
       </ScrollView>

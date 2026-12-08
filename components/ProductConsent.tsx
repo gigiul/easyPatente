@@ -97,6 +97,7 @@ export function ProductConsent({
         </View>
       )}
       <Modal
+        accessibilityLabel={label("title")}
         visible={visible}
         transparent
         animationType="slide"
@@ -106,6 +107,7 @@ export function ProductConsent({
         <View style={styles.backdrop}>
           <View
             accessibilityViewIsModal
+            accessibilityLabel={label("title")}
             style={[
               styles.sheet,
               { backgroundColor: background, borderColor: border },
@@ -132,7 +134,7 @@ export function ProductConsent({
                   <Ionicons name="close" size={23} color={text} />
                 </Pressable>
               </View>
-              <ThemedText accessibilityRole="header" style={styles.title}>
+              <ThemedText accessibilityRole="header" aria-level={2} style={styles.title}>
                 {label("title")}
               </ThemedText>
               <ThemedText style={[styles.description, { color: text }]}>

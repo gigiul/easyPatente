@@ -214,3 +214,7 @@ npx expo start --web
 **Luigi Dalle Aste**  
 * GitHub: [@luigidalleaste](https://github.com/luigidalleaste)  
 * Production App: [http://quizpatenteitaliana.it/](http://quizpatenteitaliana.it/)
+
+## SEO e acquisizione editoriale
+
+La configurazione delle landing, le otto guide IT/ES, la misurazione consenziente e la procedura Dev → revisione → Prod sono descritte in [SEO_ORGANIC_ACQUISITION](doc/plans/SEO_ORGANIC_ACQUISITION.md). La pubblicazione Prod richiede approvazione editoriale; le preview rimangono noindex.

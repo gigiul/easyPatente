@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "build:preview": "NODE_ENV=development eas build --platform android --profile preview --local",
     "build:release": "NODE_ENV=production eas build --platform android --profile production --local",
-    "dashboard:preview": "EXPO_PUBLIC_DASHBOARD_PREVIEW=true npx dotenv-cli -e .env.development -- expo export --platform web --clear --output-dir dist-dashboard && npx serve dist-dashboard -p 5434"
+    "dashboard:preview": "EXPO_PUBLIC_DASHBOARD_PREVIEW=true npx dotenv-cli -e .env.development -- expo export --platform web --clear --output-dir dist-dashboard && npx serve dist-dashboard -p 5434",
+    "seo:export": "node scripts/vercel-build.mjs",
+    "seo:test": "node tests/seo-export.mjs"
   },
   "dependencies": {
     "@edkimmel/expo-audio-stream": "^1.1.1",

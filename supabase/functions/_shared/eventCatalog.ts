@@ -1,7 +1,11 @@
 const origins = ['home_category', 'study_category', 'profile', 'chat'] as const;
 const plans = ['monthly', 'six_month_pass'] as const;
 const tutorial = { entry_point: ['first_run', 'profile_replay'] } as const;
+const article_id = ['stop','study_spanish','rain_distance','review_errors'] as const;
+const language = ['it','es'] as const;
 export const fields = {
+  content_viewed: {article_id,language,source:['campaign','search_referral','external_referral','direct_unknown'],campaign:['school','social','search','other','unknown']},
+  content_cta_clicked: {article_id,language,destination:['landing','signup']},
   landing_viewed: { campaign: ['school', 'social', 'search', 'other', 'unknown'] },
   landing_action: { action: ['signup_click', 'quiz_answered', 'ai_opened'] },
   signup_started: {},

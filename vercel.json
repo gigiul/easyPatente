@@ -1,3 +1,328 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/empieza",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/empieza",
+      "permanent": true
+    },
+    {
+      "source": "/bn/start",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://bn.quizpatenteitaliana.it/bn/start",
+      "permanent": true
+    },
+    {
+      "source": "/guias/stop-y-ceda-el-paso",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/stop-y-ceda-el-paso",
+      "permanent": true
+    },
+    {
+      "source": "/guias/preparar-permiso-italiano-en-espanol",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/preparar-permiso-italiano-en-espanol",
+      "permanent": true
+    },
+    {
+      "source": "/guias/distancia-seguridad-lluvia",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/distancia-seguridad-lluvia",
+      "permanent": true
+    },
+    {
+      "source": "/guias/repasar-errores-test-permiso-italiano",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/repasar-errores-test-permiso-italiano",
+      "permanent": true
+    },
+    {
+      "source": "/inizia",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/inizia",
+      "permanent": true
+    },
+    {
+      "source": "/bn/start",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://bn.quizpatenteitaliana.it/bn/start",
+      "permanent": true
+    },
+    {
+      "source": "/guide/stop-e-dare-precedenza",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/stop-e-dare-precedenza",
+      "permanent": true
+    },
+    {
+      "source": "/guide/patente-italiana-studiare-in-spagnolo",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/patente-italiana-studiare-in-spagnolo",
+      "permanent": true
+    },
+    {
+      "source": "/guide/distanza-sicurezza-pioggia",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/distanza-sicurezza-pioggia",
+      "permanent": true
+    },
+    {
+      "source": "/guide/ripassare-errori-quiz-patente",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/ripassare-errori-quiz-patente",
+      "permanent": true
+    },
+    {
+      "source": "/inizia",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/inizia",
+      "permanent": true
+    },
+    {
+      "source": "/empieza",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/empieza",
+      "permanent": true
+    },
+    {
+      "source": "/guide/stop-e-dare-precedenza",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/stop-e-dare-precedenza",
+      "permanent": true
+    },
+    {
+      "source": "/guias/stop-y-ceda-el-paso",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/stop-y-ceda-el-paso",
+      "permanent": true
+    },
+    {
+      "source": "/guide/patente-italiana-studiare-in-spagnolo",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/patente-italiana-studiare-in-spagnolo",
+      "permanent": true
+    },
+    {
+      "source": "/guias/preparar-permiso-italiano-en-espanol",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/preparar-permiso-italiano-en-espanol",
+      "permanent": true
+    },
+    {
+      "source": "/guide/distanza-sicurezza-pioggia",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/distanza-sicurezza-pioggia",
+      "permanent": true
+    },
+    {
+      "source": "/guias/distancia-seguridad-lluvia",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/distancia-seguridad-lluvia",
+      "permanent": true
+    },
+    {
+      "source": "/guide/ripassare-errori-quiz-patente",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://www.quizpatenteitaliana.it/guide/ripassare-errori-quiz-patente",
+      "permanent": true
+    },
+    {
+      "source": "/guias/repasar-errores-test-permiso-italiano",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "https://es.quizpatenteitaliana.it/guias/repasar-errores-test-permiso-italiano",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "/seo/sitemap-it.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "/seo/robots-it.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "/seo/sitemap-es.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "es.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "/seo/robots-es.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "/seo/sitemap-bn.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "bn.quizpatenteitaliana.it"
+        }
+      ],
+      "destination": "/seo/robots-bn.txt"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "(www|es|bn)\\.quizpatenteitaliana\\.it"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
 }

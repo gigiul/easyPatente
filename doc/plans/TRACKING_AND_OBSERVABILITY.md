@@ -85,3 +85,7 @@ Distribuzione Dev: applicare la migrazione landing_engagement, distribuire produ
 ## Revisione UX della dashboard · locale, in attesa di approvazione
 
 Il branch locale codex/product-dashboard-ux sostituisce la lista tecnica con un workspace amministrativo responsive, grafici, tooltip e guida alle metriche. L’anteprima con dati sintetici è separata dai report reali e richiede il comando dashboard:preview. Specifica, limiti delle metriche e checklist in PRODUCT_DASHBOARD_UX_REVIEW.md. Nessun merge in development prima della revisione dell’interfaccia.
+
+### Estensione guide · 8 dicembre 2026
+
+Il branch SEO aggiunge `content_viewed` e `content_cta_clicked`, attribuzione server alla prima guida osservata entro sette giorni e scheda Guide in Acquisizione. Contratti precedenti invariati; solo consenzienti, nessun URL/referrer grezzo, soglia cinque soggetti. Migrazioni e collector applicati solo in Dev. Per finestre, retention, fixture e rilascio vedere [SEO_ORGANIC_ACQUISITION](SEO_ORGANIC_ACQUISITION.md).
