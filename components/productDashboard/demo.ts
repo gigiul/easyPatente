@@ -97,6 +97,12 @@ export function demoSnapshot(
     ["chat", "failure", 14],
   ] as const)
     add("reliability", `${operation}/${result}/web/1.0.12`, n);
+  for (const language of ['it','es']) {
+    const p='stop/'+language+'/';
+    add('content_activity',p+'view',240);add('content_activity',p+'click',120);
+    for (const [key,n,base] of [['view',200,200],['click',100,200],['signup',60,100],['login',50,60],['practice',30,50]] as const) add('content',p+key,n,base);
+    add('content_sources',p+'search_referral',120);add('content_sources',p+'direct_unknown',80);
+  }
   const latest = new Date(
     Date.now() - (scenario === "stale" ? 72 * 3600000 : 12 * 60000),
   ).toISOString();

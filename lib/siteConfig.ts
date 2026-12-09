@@ -23,7 +23,7 @@ export const DEFAULT_META = {
 
 /** Per-language base URL — used for canonical/hreflang (apex = it) */
 export const SITE_BASES: Record<string, string> = {
-  it: 'https://quizpatenteitaliana.it',
+  it: 'https://www.quizpatenteitaliana.it',
   bn: 'https://bn.quizpatenteitaliana.it',
   es: 'https://es.quizpatenteitaliana.it',
 };

@@ -1,3 +1,4 @@
+import {ContentReport} from './ContentReport.web';
 import { useState } from "react";
 import { Bars, Card, Empty, Funnel, Help, Icon, Ring, Stat } from "./ui.web";
 import {
@@ -672,6 +673,7 @@ export function DashboardViews({
           <Sources data={data} />
         </div>
         <Landing data={data} />
+        <ContentReport data={data} />
       </>
     );
   if (section === "activation")

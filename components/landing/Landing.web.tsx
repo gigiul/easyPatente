@@ -1,6 +1,8 @@
-import { Link } from 'expo-router';
+import { Link,type Href } from 'expo-router';
 import Head from 'expo-router/head';
 import Constants from 'expo-constants';
+import {SeoHead} from '@/components/SeoHead';
+import {publicPages,editorialGuides} from '@/lib/seo/pages';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   campaignAtEntry,
@@ -17,7 +19,7 @@ const disabled = () => false;
 
 export default function Landing({ language }: { language: LandingLanguage }) {
   const t = copy[language];
-  const canonical = SITE_BASES[language] + landingPaths[language];
+  const page = publicPages.find(p=>p.id==='landing'&&p.language===language)!;
   const [answer, setAnswer] = useState<boolean | null>(null);
   const aiSeen = useRef(false);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -63,28 +65,8 @@ export default function Landing({ language }: { language: LandingLanguage }) {
 
   return (
     <main className="ep" lang={language}>
-      <Head>
-        <html lang={language} />
-        <title>
-          {t.title} {t.accent} | quizPatente
-        </title>
-        <meta name="description" content={t.description} />
-        <link rel="canonical" href={canonical} />
-        {languages.map((l) => (
-          <link key={l} rel="alternate" hrefLang={l} href={SITE_BASES[l] + landingPaths[l]} />
-        ))}
-        <link rel="alternate" hrefLang="x-default" href={SITE_BASES.it + landingPaths.it} />
-        <meta property="og:title" content={t.title + ' ' + t.accent} />
-        <meta property="og:description" content={t.description} />
-        <meta property="og:url" content={canonical} />
-        <meta
-          property="og:image"
-          content={
-            (Constants.expoConfig?.extra?.previewOrigin ?? SITE_BASES[language]) + '/landing/quiz-preview.jpg'
-          }
-        />
-        <link rel="stylesheet" href="/landing/site.css" />
-      </Head>
+      <SeoHead {...page} description={t.description}/>
+      <Head><link rel="stylesheet" href="/landing/site.css"/></Head>
       <header className="epNav">
         <a className="epBrand" href={landingPaths[language]}>
           {brand}
@@ -224,6 +206,8 @@ export default function Landing({ language }: { language: LandingLanguage }) {
           </Link>
         </div>
       </section>
+      {language!=='bn'&&<section className="epGuideRelated"><h2>{language==='it'?'Guide per prepararti':'Guías para prepararte'}</h2><div>{editorialGuides.filter(g=>g.language===language).map(g=><Link key={g.id} href={g.path as Href}>{g.title} →</Link>)}</div></section>}
+      <nav className="epLanguageLinks" aria-label={t.language}>{languages.map(l=><a key={l} href={(Constants.expoConfig?.extra?.seoIndexable ? SITE_BASES[l] : '')+landingPaths[l]} lang={l} hrefLang={l}>{languageNames[l]}</a>)}</nav>
       <footer>
         <span className="epBrand">{brand}</span>
         <div>

@@ -636,3 +636,12 @@
 .epConversationButton span { margin-left: 8px; }
 .epConversationButton:focus-visible { outline: 3px solid #77aa7d; outline-offset: 3px; }
 @media (max-width: 500px) { .epConversationBody { padding: 17px; } .epConversationQuestion, .epConversationAnswer { max-width: 100%; } .epConversationQuestion p, .epConversationAnswer p { font-size: 15px; } }
+
+.epArticle {max-width:760px;margin:50px auto 70px;font-size:17px;line-height:1.75}.epArticle h1{font-size:clamp(34px,5vw,58px);line-height:1.1;letter-spacing:-.04em;margin:20px 0}.epArticle h2,.epGuideRelated h2{font-size:27px;line-height:1.25;margin:30px 0 15px}.epArticle p{margin:14px 0}.epGuideLead{font-size:20px;color:#425c4b}.epGuideBack,.epGuideInlineCta{color:#19583e;font-weight:700}.epGuideSummary{border-radius:16px;background:#e8efe2;padding:10px 24px 20px;margin:28px 0}.epGuideReview{font-size:12px;padding:12px;background:#fff2cf;border-radius:8px}.epGuideMeta{font-size:12px;color:#67756b}.epGuideSources{font-size:14px;border-top:1px solid #d6dfd1;margin-top:35px}.epGuideSources a{text-decoration:underline}.epGuideCta{padding:10px 24px 28px;background:#163d30;color:white;border-radius:18px;margin-top:30px}.epGuideRelated{margin:35px 0}.epGuideRelated>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.epGuideRelated a{padding:22px;border:1px solid #d1ddcf;border-radius:12px;background:#f2f5ed;font-size:17px;line-height:1.4}.epLanguageLinks{display:flex;gap:22px;margin:30px 0;font-size:14px}.epLanguageLinks a{text-decoration:underline}@media(max-width:600px){.epArticle{margin:30px auto 45px;font-size:16px}.epGuideLead{font-size:18px}.epGuideRelated>div{grid-template-columns:1fr}.epGuideRelated a{font-size:16px}.epArticle h2{font-size:24px}}
+
+/* Keep article navigation and reading gutters usable on small screens. */
+.ep.epGuide .epBrand {font-size:23px;line-height:1.2}
+.ep.epGuide .epNav nav {display:flex;gap:20px}
+.epArticle {width:calc(100% - 36px)}
+.epGuideRelated,.epLanguageLinks {width:min(1280px,91%);margin:35px auto}
+@media(max-width:600px){.ep.epGuide .epBrand{font-size:20px;letter-spacing:-.8px}.ep.epGuide .epNav nav{font-size:13px;gap:14px}.ep.epGuide .epNav{gap:12px}.epArticle{width:calc(100% - 36px)}}

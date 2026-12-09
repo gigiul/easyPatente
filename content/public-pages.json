@@ -1,0 +1,79 @@
+[
+  {
+    "id": "landing",
+    "language": "it",
+    "path": "/inizia",
+    "title": "Quiz patente B italiana con spiegazioni AI | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "landing",
+    "language": "es",
+    "path": "/empieza",
+    "title": "Test de conducir en Italia en español | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "landing",
+    "language": "bn",
+    "path": "/bn/start",
+    "title": "ইতালির ড্রাইভিং লাইসেন্স কুইজ ও এআই শিক্ষক | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "stop",
+    "language": "it",
+    "path": "/guide/stop-e-dare-precedenza",
+    "title": "STOP e dare precedenza: cosa cambia nei quiz | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "stop",
+    "language": "es",
+    "path": "/guias/stop-y-ceda-el-paso",
+    "title": "STOP y ceda el paso: diferencias en los test italianos | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "study_spanish",
+    "language": "it",
+    "path": "/guide/patente-italiana-studiare-in-spagnolo",
+    "title": "Come studiare la patente italiana anche in spagnolo | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "study_spanish",
+    "language": "es",
+    "path": "/guias/preparar-permiso-italiano-en-espanol",
+    "title": "Cómo estudiar el permiso italiano también en español | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "rain_distance",
+    "language": "it",
+    "path": "/guide/distanza-sicurezza-pioggia",
+    "title": "Distanza di sicurezza e pioggia: capire la regola | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "rain_distance",
+    "language": "es",
+    "path": "/guias/distancia-seguridad-lluvia",
+    "title": "Distancia de seguridad y lluvia en los test italianos | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "review_errors",
+    "language": "it",
+    "path": "/guide/ripassare-errori-quiz-patente",
+    "title": "Come ripassare gli errori dei quiz patente | quizPatente",
+    "modified": "2026-12-08"
+  },
+  {
+    "id": "review_errors",
+    "language": "es",
+    "path": "/guias/repasar-errores-test-permiso-italiano",
+    "title": "Cómo repasar los errores de los test del permiso italiano | quizPatente",
+    "modified": "2026-12-08"
+  }
+]

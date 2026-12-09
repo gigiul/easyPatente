@@ -94,3 +94,7 @@ Con il consenso misuriamo provenienza, uso delle funzioni e conversione tramite 
 Eventuali modifiche alla presente informativa saranno pubblicate all'interno dell'applicazione e su questa pagina con indicazione della data di aggiornamento.
 
 I fornitori infrastrutturali Supabase e Vercel possono trattare log tecnici per erogazione e sicurezza, secondo la configurazione dei rispettivi progetti. La diagnostica operativa dell'app registra conteggi per ora, operazione, stato e fascia di latenza per 30 giorni. I report di prodotto giornalieri a gruppi di almeno cinque persone possono essere conservati fino a dodici mesi. Puoi chiedere accesso, esportazione o cancellazione attraverso i recapiti del titolare indicati sopra.
+
+### Provenienza delle guide pubbliche
+
+Con il consenso misuriamo anche quali guide leggi e quali portano all’iscrizione o al primo modulo entro 7 giorni. Registriamo un codice guida, la lingua e una categoria di provenienza; non conserviamo URL o referrer completi né termini cercati. Le visite non collegabili tra browser o sottodomini restano non attribuite. Puoi revocare da questa pagina; le guide restano accessibili senza statistiche. I dati restano soggetti alla conservazione degli eventi di 30 giorni e alle procedure di esportazione e cancellazione già previste. Un referral da motore di ricerca non viene automaticamente classificato come visita organica certa.

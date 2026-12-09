@@ -1983,4 +1983,6 @@ export const dashboardCss = `.ep-admin,
     padding: 1px 5px;
   }
 }
+
+.ep-content-filters{display:flex;flex-wrap:wrap;gap:14px}.ep-content-filters label{display:grid;gap:6px;max-width:100%;font-size:12px}.ep-content-filters select{max-width:100%}.ep-content-filters label:first-child{flex:1;min-width:0}@media(max-width:600px){.ep-content-filters{display:grid;grid-template-columns:1fr}}
 `;

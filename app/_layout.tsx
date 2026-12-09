@@ -187,13 +187,14 @@ export default function RootLayout() {
   if (!publicLanding && (!loaded || loading)) {
     // Async font loading only occurs in development.
     // Wait for auth to finish loading to prevent unauthenticated API requests.
-    return <Head><html lang="it" /></Head>;
+    return <Head><html lang="it" /><meta name="robots" content="noindex,follow" /></Head>;
   }
 
   return (
     <>
       {!publicLanding && <Head>
         <html lang="it" />
+        <meta name="robots" content="noindex,follow" />
         <title>{metaTitle}</title>
         <meta name="description" content={metaDescription} />
       </Head>}
@@ -216,7 +217,7 @@ export default function RootLayout() {
         <Stack.Screen name="+not-found" />
       </Stack>
       <Walkthrough />
-      {!dashboardPreview && pathname !== '/privacy' && <ProductConsent language={pathname === '/empieza' ? 'es' : pathname === '/bn/start' ? 'bn' : undefined} />}
+      {!dashboardPreview && pathname !== '/privacy' && <ProductConsent language={(pathname === '/empieza' || pathname.startsWith('/guias/')) ? 'es' : pathname === '/bn/start' ? 'bn' : undefined} />}
       </View>
       <StatusBar style="auto" />
     </ThemeProvider>

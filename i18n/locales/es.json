@@ -35,7 +35,8 @@
     "undecided": "Todavía no has elegido.",
     "privacyLink": "Leer la política de privacidad",
     "continueWithout": "Continuar sin estadísticas",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "guideNotice": "Con tu consentimiento medimos también qué guías lees y cuáles llevan al registro o al primer módulo en 7 días. Guardamos un código de guía, el idioma y una categoría de procedencia; no guardamos URL o referentes completos ni términos de búsqueda. Las visitas que no se pueden vincular entre navegadores o subdominios quedan sin atribuir. Puedes retirar tu consentimiento aquí; las guías siguen disponibles sin estadísticas."
   },
   "study": {
     "title": "Estudio",
