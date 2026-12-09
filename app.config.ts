@@ -24,6 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       foregroundImage: './assets/images/android-quizpatente.png',
       backgroundColor: '#f5a4cc',
     },
+    permissions: ['RECORD_AUDIO'],
   },
   web: {
     bundler: 'metro',
@@ -49,11 +50,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         backgroundColor: '#f5a4cc',
       },
     ],
+    [
+      '@edkimmel/expo-audio-stream',
+      {
+        microphonePermission:
+          'Consenti a Quiz Patente 2026 di usare il microfono per la chat vocale con l’AI.',
+      },
+    ],
   ],
   experiments: {
     typedRoutes: true,
   },
   extra: {
+    editorialApproved: process.env.SEO_EDITORIAL_APPROVED === "true",
+    seoIndexable: process.env.VERCEL_ENV === "production",
+    previewOrigin: process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : undefined,
+    productAnalyticsEnabled: process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS === 'true' || process.env.VERCEL_ENV === 'preview',
     router: {},
     eas: {
       projectId: 'f14f10d2-5092-4112-8da1-7fdbadd07ae4',

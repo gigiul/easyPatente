@@ -1,0 +1,354 @@
+[
+  {
+    "id": "stop",
+    "language": "it",
+    "path": "/guide/stop-e-dare-precedenza",
+    "title": "STOP e dare precedenza: cosa cambia nei quiz",
+    "description": "La differenza tra STOP e dare precedenza, con esempi per capire la regola e ripassare i quiz della patente italiana.",
+    "intro": "Allo STOP devi fermarti anche se non arriva nessuno. Con il segnale di dare precedenza devi lasciare passare chi ha la precedenza e fermarti quando è necessario. Nei quiz, le due situazioni non sono intercambiabili.",
+    "sections": [
+      {
+        "title": "Prima distingui le due azioni",
+        "paragraphs": [
+          "Fermarsi e dare precedenza sono due azioni diverse. Lo STOP richiede entrambe: prima arresti il veicolo in corrispondenza della linea di arresto, poi controlli se puoi proseguire.",
+          "Vedere la strada libera non elimina l’obbligo di fermarsi. L’articolo 145 del Codice della strada disciplina la precedenza e l’arresto prescritto dal segnale."
+        ]
+      },
+      {
+        "title": "Un esempio per leggere meglio la domanda",
+        "paragraphs": [
+          "Immagina un incrocio senza veicoli in arrivo. La frase «Con lo STOP posso passare senza fermarmi se la strada è libera» è falsa: la condizione della strada libera non cancella la fermata.",
+          "Se una domanda riguarda invece il dare precedenza, cerca se parla di rallentare, controllare e fermarsi quando serve. Non trasferire automaticamente la regola di un segnale all’altro."
+        ]
+      },
+      {
+        "title": "Come trasformare un errore in ripasso",
+        "paragraphs": [
+          "Rileggi il soggetto della domanda: quale segnale è nominato? Poi individua l’azione richiesta. Scrivi una frase breve che distingua i due casi.",
+          "Nella demo di quizPatente puoi rispondere a una domanda sullo STOP e aprire la spiegazione del professore virtuale. L’esempio è illustrativo; per lo studio usa sempre il contesto completo del quiz."
+        ]
+      }
+    ],
+    "summary": [
+      "STOP: fermata obbligatoria e precedenza.",
+      "Strada libera non significa passaggio senza fermata.",
+      "Ripassa il motivo dell’errore, non soltanto Vero o Falso."
+    ],
+    "sources": [
+      {
+        "title": "ACI · Codice della strada, articolo 145",
+        "url": "https://www.aci.it/fileadmin/cds/art-145.php"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  },
+  {
+    "id": "stop",
+    "language": "es",
+    "path": "/guias/stop-y-ceda-el-paso",
+    "title": "STOP y ceda el paso: diferencias en los test italianos",
+    "description": "Aprende a distinguir STOP y ceda el paso con ejemplos para preparar los test del permiso de conducir italiano.",
+    "intro": "Ante un STOP debes detenerte aunque no venga nadie. Ante un ceda el paso debes dejar pasar a quien tiene prioridad y detenerte cuando sea necesario. En los test italianos no conviene tratar ambos casos como si fueran iguales.",
+    "sections": [
+      {
+        "title": "Distingue detenerte de ceder el paso",
+        "paragraphs": [
+          "Son dos acciones diferentes. El STOP exige detener el vehículo en la línea de detención y comprobar después si puedes continuar.",
+          "Que la vía esté libre no elimina la obligación de parar. El artículo 145 del código de circulación italiano regula la prioridad y la detención indicada por la señal."
+        ]
+      },
+      {
+        "title": "Lee la condición de la pregunta",
+        "paragraphs": [
+          "Imagina una intersección sin vehículos que se acercan. La frase «Con STOP puedo pasar sin detenerme si la vía está libre» es falsa: la vía libre no anula la parada.",
+          "En una pregunta sobre ceda el paso, fíjate en las acciones de reducir la velocidad, comprobar y detenerte si hace falta. No apliques automáticamente la regla de otra señal."
+        ]
+      },
+      {
+        "title": "Repasa el motivo del error",
+        "paragraphs": [
+          "Identifica primero la señal de la que habla el enunciado y después la acción que exige. Resume con tus palabras la diferencia entre ambos casos.",
+          "La demostración de quizPatente enlaza una pregunta sobre STOP con una explicación del profesor virtual. Es un ejemplo ilustrativo; al estudiar, lee siempre el contexto completo de cada pregunta."
+        ]
+      }
+    ],
+    "summary": [
+      "STOP exige parar y ceder el paso.",
+      "Vía libre no significa pasar sin detenerte.",
+      "Entender el motivo ayuda más que memorizar verdadero o falso."
+    ],
+    "sources": [
+      {
+        "title": "ACI · Codice della strada, articolo 145",
+        "url": "https://www.aci.it/fileadmin/cds/art-145.php"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  },
+  {
+    "id": "study_spanish",
+    "language": "it",
+    "path": "/guide/patente-italiana-studiare-in-spagnolo",
+    "title": "Come studiare la patente italiana anche in spagnolo",
+    "description": "Un metodo per affiancare italiano e spagnolo nello studio dei quiz della patente italiana, senza confondere traduzione e prova d’esame.",
+    "intro": "Usa lo spagnolo per capire il significato delle domande e l’italiano per riconoscere termini e formulazioni del materiale italiano. La traduzione è un supporto allo studio: non determina la lingua disponibile nella prova ufficiale.",
+    "sections": [
+      {
+        "title": "Affianca le lingue con uno scopo preciso",
+        "paragraphs": [
+          "Parti da una domanda breve. Leggila nella lingua che comprendi meglio e individua che cosa viene affermato. Poi confronta il testo italiano: chi deve fare cosa, in quali condizioni?",
+          "Crea un piccolo glossario personale con espressioni che incontri spesso, come carreggiata, corsia, dare precedenza e distanza di sicurezza. Evita di memorizzare soltanto la posizione dei pulsanti."
+        ]
+      },
+      {
+        "title": "Controlla sempre il materiale di riferimento",
+        "paragraphs": [
+          "Sul Portale dell’Automobilista trovi i listati ufficiali dei quiz per le patenti. Usali per verificare il riferimento dei materiali di preparazione.",
+          "Per lingua della prova, prenotazione e condizioni del tuo esame, consulta le informazioni ufficiali e l’ufficio o l’autoscuola che segue la pratica. La disponibilità dello spagnolo in un’app non dimostra che l’esame si svolga in spagnolo."
+        ]
+      },
+      {
+        "title": "Imposta quizPatente per capire prima, ripassare poi",
+        "paragraphs": [
+          "Puoi scegliere la lingua principale e quella di supporto. Nella versione spagnola i quiz sono tradotti manualmente da un madrelingua; la spiegazione AI è una funzione distinta dalla traduzione dei quiz.",
+          "Dopo una risposta sbagliata, chiedi una spiegazione mirata e torna al testo italiano. Quando ti senti pronto, ripeti la domanda senza leggere subito la traduzione."
+        ]
+      }
+    ],
+    "summary": [
+      "Traduzione e lingua della prova ufficiale sono cose diverse.",
+      "Confronta i termini, non solo la risposta finale.",
+      "Verifica le informazioni d’esame attraverso i canali ufficiali."
+    ],
+    "sources": [
+      {
+        "title": "Ministero · Listati quiz patenti",
+        "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/listati-quiz-patenti"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  },
+  {
+    "id": "study_spanish",
+    "language": "es",
+    "path": "/guias/preparar-permiso-italiano-en-espanol",
+    "title": "Cómo estudiar el permiso italiano también en español",
+    "description": "Cómo combinar español e italiano para preparar los test del permiso italiano y entender el papel de las traducciones.",
+    "intro": "El español puede ayudarte a comprender una pregunta; el italiano te permite reconocer el vocabulario del material italiano. Una traducción de estudio no determina qué idiomas están disponibles en tu examen oficial.",
+    "sections": [
+      {
+        "title": "Da una función a cada idioma",
+        "paragraphs": [
+          "Lee una pregunta corta en el idioma que entiendes mejor e identifica qué afirma. Compara después el texto italiano: quién debe actuar, de qué manera y en qué condiciones.",
+          "Crea tu propio glosario con palabras como carreggiata, corsia, dare precedenza y distanza di sicurezza. Evita aprender únicamente qué botón pulsar."
+        ]
+      },
+      {
+        "title": "Verifica el material y las condiciones del examen",
+        "paragraphs": [
+          "El Portale dell’Automobilista publica los listados oficiales de preguntas para los permisos. Consúltalos como referencia para los materiales de preparación.",
+          "Para el idioma de la prueba, la reserva y las condiciones de tu examen, consulta la información oficial y la oficina o autoescuela que lleva tu trámite. Que una app tenga español no demuestra que puedas examinarte en español."
+        ]
+      },
+      {
+        "title": "Comprende, compara y repasa",
+        "paragraphs": [
+          "En quizPatente puedes elegir el idioma principal y el de apoyo. Los test de la versión española están traducidos manualmente por un hablante nativo; las explicaciones de IA son una función distinta de esa traducción.",
+          "Cuando falles, pide una explicación concreta y vuelve al enunciado italiano. Más adelante, repite la pregunta sin mirar inmediatamente la traducción."
+        ]
+      }
+    ],
+    "summary": [
+      "El idioma de estudio no determina el idioma del examen.",
+      "Compara el vocabulario además de la respuesta.",
+      "Consulta las condiciones oficiales de tu prueba."
+    ],
+    "sources": [
+      {
+        "title": "Ministero · Listati quiz patenti",
+        "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/listati-quiz-patenti"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  },
+  {
+    "id": "rain_distance",
+    "language": "it",
+    "path": "/guide/distanza-sicurezza-pioggia",
+    "title": "Distanza di sicurezza e pioggia: capire la regola",
+    "description": "Perché con la pioggia serve maggiore prudenza e come ragionare sui quiz della distanza di sicurezza.",
+    "intro": "La distanza dal veicolo davanti deve permetterti di fermarti in tempo ed evitare una collisione. Con la pioggia il fondo può diventare scivoloso: riduci la velocità e aumenta il margine di sicurezza.",
+    "sections": [
+      {
+        "title": "La distanza non è un numero valido in ogni situazione",
+        "paragraphs": [
+          "L’articolo 149 richiede una distanza che garantisca l’arresto tempestivo ed eviti collisioni. Per ragionare su una domanda considera anche velocità e condizioni della strada.",
+          "Non cercare una formula universale da applicare a ogni quiz. Se l’enunciato cambia le condizioni, verifica se anche il comportamento richiesto deve cambiare."
+        ]
+      },
+      {
+        "title": "Pensa a una situazione concreta",
+        "paragraphs": [
+          "Stai seguendo un veicolo e comincia a piovere. Se quello davanti frena, devi avere spazio per reagire e rallentare senza urtarlo. Un margine che sembrava sufficiente in altre condizioni può non esserlo più.",
+          "Nei quiz distingui una regola generale dalle condizioni dell’esempio. Parole come «sempre» o «esclusivamente» meritano attenzione, ma non bastano da sole per decidere la risposta."
+        ]
+      },
+      {
+        "title": "Come chiedere una spiegazione utile",
+        "paragraphs": [
+          "Una richiesta concreta è: «Perché la pioggia cambia il margine da mantenere?». È più utile di una richiesta che cerca soltanto la risposta corretta.",
+          "Dopo aver letto la spiegazione, riassumi il legame tra condizioni del fondo, velocità e spazio per fermarti. Poi riprova la domanda."
+        ]
+      }
+    ],
+    "summary": [
+      "Il margine deve consentire un arresto tempestivo.",
+      "Adatta la guida alle condizioni effettive.",
+      "Comprendi il motivo prima di memorizzare la risposta."
+    ],
+    "sources": [
+      {
+        "title": "ACI · Codice della strada, articolo 149",
+        "url": "https://www.aci.it/fileadmin/cds/art-149.php"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  },
+  {
+    "id": "rain_distance",
+    "language": "es",
+    "path": "/guias/distancia-seguridad-lluvia",
+    "title": "Distancia de seguridad y lluvia en los test italianos",
+    "description": "Comprende cómo influyen la lluvia y las condiciones de la vía al estudiar la distancia de seguridad para el permiso italiano.",
+    "intro": "La distancia con el vehículo de delante debe permitirte detenerte a tiempo y evitar una colisión. Con lluvia el pavimento puede estar resbaladizo: reduce la velocidad y aumenta el margen de seguridad.",
+    "sections": [
+      {
+        "title": "No existe una cifra para todas las situaciones",
+        "paragraphs": [
+          "El artículo 149 del código italiano exige una distancia que permita detenerse a tiempo y evitar colisiones. Al leer una pregunta considera también la velocidad y las condiciones de la vía.",
+          "No busques una fórmula universal para todos los test. Si el enunciado cambia las condiciones, comprueba si también debe cambiar la forma de conducir."
+        ]
+      },
+      {
+        "title": "Imagina la situación antes de contestar",
+        "paragraphs": [
+          "Sigues a otro vehículo y empieza a llover. Si frena, necesitas espacio para reaccionar y reducir la velocidad sin alcanzarlo. Un margen que parecía suficiente en otras condiciones puede dejar de serlo.",
+          "Distingue la regla general de las circunstancias del ejemplo. Palabras como «siempre» o «exclusivamente» merecen atención, pero por sí solas no determinan la respuesta."
+        ]
+      },
+      {
+        "title": "Pide una explicación concreta",
+        "paragraphs": [
+          "Puedes preguntar: «¿Por qué la lluvia cambia el margen que debo mantener?». Eso ayuda más que buscar únicamente la respuesta correcta.",
+          "Después de leer la explicación, resume la relación entre estado del pavimento, velocidad y espacio para detenerte. Vuelve entonces a la pregunta."
+        ]
+      }
+    ],
+    "summary": [
+      "La distancia debe permitir detenerte a tiempo.",
+      "Adapta la conducción a las condiciones reales.",
+      "Comprende la regla antes de memorizar la respuesta."
+    ],
+    "sources": [
+      {
+        "title": "ACI · Codice della strada, articolo 149",
+        "url": "https://www.aci.it/fileadmin/cds/art-149.php"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  },
+  {
+    "id": "review_errors",
+    "language": "it",
+    "path": "/guide/ripassare-errori-quiz-patente",
+    "title": "Come ripassare gli errori dei quiz patente",
+    "description": "Un metodo pratico per capire gli errori, confrontare le spiegazioni e tornare sui quiz senza memorizzare soltanto le risposte.",
+    "intro": "Per ripassare un errore, individua prima il passaggio che non hai capito. Leggi la spiegazione, formula la regola con parole tue e riprova la domanda in un secondo momento. Questo è un metodo di studio, non una garanzia di superamento dell’esame.",
+    "sections": [
+      {
+        "title": "Dai un nome al motivo dell’errore",
+        "paragraphs": [
+          "Chiediti se hai confuso un termine, una condizione o una regola. Per esempio, una domanda sullo STOP può essere sbagliata perché hai interpretato «strada libera» come permesso di non fermarti.",
+          "Raggruppa gli errori simili. Una lista di argomenti da ripassare ti aiuta a scegliere che cosa studiare, senza attribuire tutto alla distrazione."
+        ]
+      },
+      {
+        "title": "Usa spiegazioni e traduzioni in modo attivo",
+        "paragraphs": [
+          "Confronta la spiegazione con il testo della domanda. Se usi una traduzione, torna poi alla formulazione italiana e individua le parole che ti avevano confuso.",
+          "Al professore AI poni una domanda specifica. Le spiegazioni possono aiutarti a ragionare, ma se un passaggio non ti convince confrontalo con il materiale di riferimento e con chi segue la tua preparazione."
+        ]
+      },
+      {
+        "title": "Controlla la comprensione quando riprovi",
+        "paragraphs": [
+          "Prima di rispondere di nuovo, prova a dire perché l’affermazione è vera o falsa. Se ricordi soltanto il pulsante, torna alla regola.",
+          "Usa il ripasso degli errori per scegliere il prossimo argomento e le simulazioni per esercitarti su un insieme di domande. I progressi nell’app descrivono l’attività svolta, non certificano la preparazione all’esame."
+        ]
+      }
+    ],
+    "summary": [
+      "Individua quale parte della regola non era chiara.",
+      "Formula una spiegazione breve con parole tue.",
+      "Verifica i dubbi sul materiale ufficiale."
+    ],
+    "sources": [
+      {
+        "title": "Ministero · Listati quiz patenti",
+        "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/listati-quiz-patenti"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  },
+  {
+    "id": "review_errors",
+    "language": "es",
+    "path": "/guias/repasar-errores-test-permiso-italiano",
+    "title": "Cómo repasar los errores de los test del permiso italiano",
+    "description": "Un método para entender los fallos, aprovechar las explicaciones y volver a practicar sin memorizar solo las respuestas.",
+    "intro": "Para repasar un error, identifica primero qué parte no has entendido. Lee la explicación, expresa la regla con tus palabras y vuelve a la pregunta más adelante. Es una propuesta de estudio, no una garantía de aprobar.",
+    "sections": [
+      {
+        "title": "Identifica por qué te has equivocado",
+        "paragraphs": [
+          "Comprueba si has confundido una palabra, una condición o una regla. Por ejemplo, ante un STOP puedes interpretar erróneamente «vía libre» como permiso para no detenerte.",
+          "Agrupa fallos parecidos. Una lista de temas pendientes te ayuda a decidir qué repasar sin atribuir todos los errores a la distracción."
+        ]
+      },
+      {
+        "title": "Usa las explicaciones de forma activa",
+        "paragraphs": [
+          "Relaciona la explicación con el enunciado. Si utilizas una traducción, vuelve después al italiano y localiza las palabras que te habían confundido.",
+          "Haz una pregunta concreta al profesor de IA. Si una explicación no te convence, contrástala con el material de referencia y con quien te ayuda a preparar el examen."
+        ]
+      },
+      {
+        "title": "Comprueba lo que has entendido al repetir",
+        "paragraphs": [
+          "Antes de contestar otra vez, explica por qué la afirmación es verdadera o falsa. Si solo recuerdas el botón, vuelve a estudiar la regla.",
+          "Utiliza el repaso de errores para escoger el siguiente tema y las simulaciones para practicar conjuntos de preguntas. Los progresos de la app reflejan tu actividad, no certifican que estés preparado para el examen."
+        ]
+      }
+    ],
+    "summary": [
+      "Identifica la parte que no has entendido.",
+      "Expresa la regla con tus palabras.",
+      "Contrasta las dudas con el material oficial."
+    ],
+    "sources": [
+      {
+        "title": "Ministero · Listati quiz patenti",
+        "url": "https://www.ilportaledellautomobilista.it/web/portale-automobilista/listati-quiz-patenti"
+      }
+    ],
+    "modified": "2026-12-08",
+    "editorialStatus": "awaiting-human-review"
+  }
+]

@@ -275,6 +275,7 @@ export default function UserScreen() {
           {t('user.sections.legal')}
         </ThemedText>
         <View style={[styles.card, { backgroundColor: cardBackgroundColor, borderColor }]}>
+          {renderSettingRow('school-outline', t('tutorial.replay'), undefined, ()=>router.push({pathname:'/onboarding' as any,params:{replay:'1'}}))}
           {renderSettingRow('document-text-outline', t('user.legal.terms'), undefined, () => router.push('/terms' as any))}
           {renderSettingRow('shield-checkmark-outline', t('user.legal.privacy'), undefined, () => router.push('/privacy' as any))}
           {renderSettingRow('information-circle-outline', t('user.legal.version'), appVersion)}

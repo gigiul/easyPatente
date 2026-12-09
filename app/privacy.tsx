@@ -1,3 +1,5 @@
+import {useTranslation} from 'react-i18next';
+import { ProductConsent } from '@/components/ProductConsent';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -8,6 +10,7 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 
 export default function PrivacyScreen() {
   const router = useRouter();
+  const {t}=useTranslation();
 
   const backgroundColor = useThemeColor({}, 'background');
   const cardBackgroundColor = useThemeColor({ light: '#FFFFFF', dark: '#1F2937' }, 'background');
@@ -105,7 +108,7 @@ export default function PrivacyScreen() {
           </ThemedText>
           <ThemedText style={[styles.paragraph, { marginTop: 6 }]}>
             • <ThemedText style={styles.bold}>{"Nessuna vendita di dati: "}</ThemedText>
-            {"Nessun dato personale viene ceduto o venduto a soggetti terzi a scopo pubblicitario o commerciale. Il servizio non usa analytics, pubblicità o strumenti di tracciamento."}
+            {"Nessun dato personale viene ceduto o venduto a soggetti terzi a scopo pubblicitario o commerciale. Le statistiche facoltative sono gestibili in questa pagina."}
           </ThemedText>
           <ThemedText style={[styles.paragraph, { marginTop: 6 }]}>
             • <ThemedText style={styles.bold}>{"Fornitori tecnici: "}</ThemedText>
@@ -132,6 +135,8 @@ export default function PrivacyScreen() {
           </ThemedText>
         </View>
 
+        <ThemedText style={styles.paragraph}>{t("tracking.guideNotice")}</ThemedText>
+        <ProductConsent settings />
         <View style={{ height: 40 }} />
       </ScrollView>
     </ThemedView>

@@ -1,3 +1,5 @@
+import {track} from '@/lib/productAnalytics';
+import {useRef} from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -34,6 +36,7 @@ export default function SignUpScreen() {
   const errorTextColor = '#EF4444'; // Semantic Danger Color
   const primaryColor = '#2563EB'; // Semantic Primary Color
 
+  const started=useRef(false);
   const handleSignUp = async () => {
     if (!email || !password || !confirmPassword) {
       setError(t('auth.signup.errors.fillFields'));
@@ -64,6 +67,7 @@ export default function SignUpScreen() {
         return;
       }
 
+      track('signup_accepted',{});
       // Show success message and navigate to login
       router.replace('/login');
     } catch (err) {
@@ -103,7 +107,7 @@ export default function SignUpScreen() {
               placeholderTextColor={placeholderColor}
               value={email}
               onChangeText={(text) => {
-                setEmail(text);
+                if(!started.current){started.current=true;track('signup_started',{});}setEmail(text);
                 setError(null);
               }}
               keyboardType="email-address"

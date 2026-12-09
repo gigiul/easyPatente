@@ -13,9 +13,13 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "build:preview": "NODE_ENV=development eas build --platform android --profile preview --local",
-    "build:release": "NODE_ENV=production eas build --platform android --profile production --local"
+    "build:release": "NODE_ENV=production eas build --platform android --profile production --local",
+    "dashboard:preview": "EXPO_PUBLIC_DASHBOARD_PREVIEW=true npx dotenv-cli -e .env.development -- expo export --platform web --clear --output-dir dist-dashboard && npx serve dist-dashboard -p 5434",
+    "seo:export": "node scripts/vercel-build.mjs",
+    "seo:test": "node tests/seo-export.mjs"
   },
   "dependencies": {
+    "@edkimmel/expo-audio-stream": "^1.1.1",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-picker/picker": "2.11.4",
@@ -28,6 +32,7 @@
     "expo": "~55.0.5",
     "expo-blur": "~55.0.9",
     "expo-constants": "~55.0.7",
+    "expo-crypto": "~55.0.19",
     "expo-font": "~55.0.4",
     "expo-haptics": "~55.0.8",
     "expo-image": "~55.0.6",

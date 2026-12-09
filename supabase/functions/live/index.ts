@@ -1,8 +1,9 @@
+import {observe} from '../_shared/observe.ts';
 // Fase 2 — WebSocket proxy client ↔ Gemini Live con RAG, auth, rate limit e
 // persistenza (doc/PLAN_VOICE_CHAT.md).
 //
 // Protocollo client:
-//   1. connessione con ?access_token=<jwt>  (guard: auth → has_ai → rate limit)
+//   1. POST autenticata per ticket; connessione con ?ticket=<monouso>  (guard: auth → has_ai → rate limit)
 //   2. proxy → {"proxyStatus":{"type":"auth_ok"|"auth_error",...}}  (auth_error → close 4401/4403/4429)
 //   3. client → {"hello": {"lang_code":"it", "question_id":null}}
 //   4. proxy → apre WSS upstream, invia setup a Gemini, inoltra {"setupComplete"}
@@ -17,8 +18,9 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-import { json } from "../_shared/cors.ts";
-import { consumeChatRequest, createAdminClient, guardChatAccess, type GuardOk } from "../_shared/guards.ts";
+import { issueVoiceTicket, redeemVoiceTicket } from "../_shared/voiceTickets.ts";
+import { corsHeaders, json } from "../_shared/cors.ts";
+import { consumeChatRequest, createAdminClient, type GuardOk } from "../_shared/guards.ts";
 import { retrieveForVoice } from "../_shared/retrieval.ts";
 
 const MODEL = Deno.env.get("GEMINI_LIVE_MODEL") || "gemini-3.8-live";
@@ -82,7 +84,10 @@ async function toText(data: unknown): Promise<string> {
   return String(data);
 }
 
-serve((req) => {
+serve(observe('live', async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const supabase = createAdminClient();
+  if (req.method === "POST") return issueVoiceTicket(req, supabase);
   const upgrade = req.headers.get("upgrade") || "";
   if (upgrade.toLowerCase() !== "websocket") {
     return json(
@@ -91,10 +96,10 @@ serve((req) => {
     );
   }
 
-  const accessToken = new URL(req.url).searchParams.get("access_token");
+  const result = await redeemVoiceTicket(req, supabase);
+  if (!result.ok) return json(result.body, result.status);
   const { socket: client, response } = Deno.upgradeWebSocket(req);
 
-  const supabase = createAdminClient();
   let guard: GuardOk | null = null;
   let authState: "pending" | "ok" | "failed" = "pending";
 
@@ -183,7 +188,7 @@ serve((req) => {
       }
       log(`persisted turn: user=${userText.length}ch assistant=${assistantText.length}ch used=${usedRequests}/${guard.dailyLimit}`);
     } catch (err) {
-      log("persist error:", err);
+      log("persist error");
     }
   }
 
@@ -208,7 +213,7 @@ serve((req) => {
         log(`tool ${name} refused: rate limit ${usedRequests}/${guard.dailyLimit}`);
       } else {
         const question = String((call.args as Record<string, unknown> | undefined)?.question ?? "");
-        log(`toolCall ${id} "${question.slice(0, 80)}"`);
+        log(`toolCall ${id}`);
         try {
           const retrieval = await retrieveForVoice(supabase, {
             question,
@@ -251,7 +256,7 @@ serve((req) => {
             context: "",
           };
           sendClient({ proxyStatus: { type: "tool_error", error: String(err instanceof Error ? err.message : err) } });
-          log(`tool error:`, err);
+          log("tool error");
         }
       }
       responses.push({ id, name, response: res });
@@ -301,8 +306,8 @@ serve((req) => {
         return;
       }
 
-      if (!setupSent) log("upstream (pre-setup):", raw.slice(0, 600));
-      if (msg.error) log("upstream ERROR:", JSON.stringify(msg.error).slice(0, 800));
+      if (!setupSent) log("upstream (pre-setup)");
+      if (msg.error) log("upstream ERROR");
 
       if (msg.setupComplete && !setupSent) {
         setupSent = true;
@@ -326,7 +331,7 @@ serve((req) => {
 
       if (msg.toolCallCancellation) {
         sendClient({ proxyStatus: { type: "tool_cancelled" } });
-        log("toolCallCancellation:", JSON.stringify(msg.toolCallCancellation));
+        log("toolCallCancellation");
       }
 
       // Accumula trascrizioni per la persistenza a fine turno
@@ -341,7 +346,7 @@ serve((req) => {
     });
 
     upstream.addEventListener("close", (e) => {
-      log(`upstream closed code=${e.code} reason="${e.reason}"`);
+      log(`upstream closed code=${e.code}`);
       if (!closing) {
         sendClient({ proxyStatus: { type: "upstream_closed", code: e.code, reason: e.reason } });
         try { client.close(1011, "upstream_closed"); } catch { /* ignore */ }
@@ -350,7 +355,7 @@ serve((req) => {
     });
 
     upstream.addEventListener("error", (err) => {
-      log("upstream error:", err);
+      log("upstream error");
       sendClient({ proxyStatus: { type: "upstream_error" } });
     });
   }
@@ -388,10 +393,10 @@ serve((req) => {
               sessionQuestionText = byLang.get(sessionLang) ?? byLang.get("it") ?? null;
             }
           } catch (err) {
-            log("question context fetch error:", err);
+            log("question context fetch error");
           }
         }
-        log("hello:", JSON.stringify(hello), "questionText:", sessionQuestionText ? "ok" : "none");
+        log("hello received");
         if (!upstream) openUpstream();
       } else {
         pending.push(raw);
@@ -407,21 +412,6 @@ serve((req) => {
 
   // ── Guard (auth → has_ai → rate limit) prima di aprire upstream ──
   void (async () => {
-    const result = await guardChatAccess(supabase, accessToken);
-    if (!result.ok) {
-      authState = "failed";
-      const code = result.status === 401 ? 4401 : result.status === 403 ? 4403 : 4429;
-      sendClient({
-        proxyStatus: {
-          type: "auth_error",
-          status: result.status,
-          code: (result.body.code as string) ?? "UNAUTHORIZED",
-          error: result.body.error,
-        },
-      });
-      setTimeout(() => closeAll(`auth_${result.status}`, code), 100); // lascia il tempo all'evento di partire
-      return;
-    }
 
     guard = result;
     usedRequests = result.requestCount;
@@ -446,7 +436,7 @@ serve((req) => {
         remaining: result.remaining,
       },
     });
-    log(`auth_ok user=${result.user.id} used=${result.requestCount}/${result.dailyLimit} history=${recentHistory.length} vocab=${vocab.length}`);
+    log(`auth_ok used=${result.requestCount}/${result.dailyLimit} history=${recentHistory.length} vocab=${vocab.length}`);
 
     // Replay dei messaggi arrivati prima dell'auth
     for (const raw of pending.splice(0)) await handleClientMessage(raw);
@@ -471,8 +461,8 @@ serve((req) => {
   });
 
   client.addEventListener("error", (err) => {
-    log("client error:", err);
+    log("client error");
   });
 
   return response;
-});
+}));

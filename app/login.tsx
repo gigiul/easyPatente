@@ -1,3 +1,4 @@
+import { campaignAtEntry, observeRequest } from '@/lib/productAnalytics';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -36,8 +37,7 @@ export default function LoginScreen() {
     try {
       setLoading(true);
       setError(null);
-      const { error: signInError } = await signIn(email, password);
-      
+      const { error: signInError } = await observeRequest('auth', () => signIn(email, password));
       if (signInError) {
         const errorMessage = signInError.message.startsWith('auth.')
           ? t(signInError.message as any)
@@ -47,7 +47,7 @@ export default function LoginScreen() {
       }
 
       // Navigate to main app
-      router.replace('/(tabs)');
+      // Root layout restores the original destination once Auth supplies a session.
     } catch (err) {
       console.error('Login error:', err);
       setError(t('auth.login.errors.unexpected'));
@@ -57,7 +57,8 @@ export default function LoginScreen() {
   };
 
   const handleSignUp = () => {
-    router.replace('/signup');
+    const campaign = campaignAtEntry();
+    router.replace(campaign ? { pathname: '/signup', params: { utm_source: campaign } } : '/signup');
   };
 
   return (

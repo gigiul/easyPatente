@@ -1,3 +1,4 @@
+import {observe} from '../_shared/observe.ts';
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -7,7 +8,7 @@ import { generateEmbedding } from "../_shared/embedding.ts";
 import { runLLM, runLLMWithImage } from "../_shared/llm.ts";
 import { SIGN_CATEGORY_IDS, buildContext, retrieveChunks } from "../_shared/retrieval.ts";
 
-serve(async (req) => {
+serve(observe('explain', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -197,7 +198,7 @@ serve(async (req) => {
     console.error("Error:", error);
     return json({ error: (error as Error)?.message || "Internal error" }, 500);
   }
-});
+}));
 
 // ── Prompts ──
 

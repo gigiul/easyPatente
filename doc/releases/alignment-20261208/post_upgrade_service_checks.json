@@ -1,0 +1,6 @@
+{
+  "auth_health_http": 200,
+  "storage_read_http": 200,
+  "sample_image_sha256_unchanged": true,
+  "scope": "service health and signed-in-service-key Storage read; no end-user sign-in or AI generation"
+}

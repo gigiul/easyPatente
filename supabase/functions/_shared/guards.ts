@@ -47,14 +47,22 @@ export async function guardChatAccess(
   const { data: { user }, error: authError } = await supabase.auth.getUser(token);
   if (authError || !user) return { ok: false, status: 401, body: { error: "Unauthorized" } };
 
+  return guardChatUser(supabase, user.id);
+}
+
+/** Server-only continuation after verified identity (Auth or consumed voice ticket). */
+export async function guardChatUser(
+  supabase: ReturnType<typeof createAdminClient>,
+  userId: string,
+): Promise<GuardResult> {
   // ── 2. Retrieve profile ──
   const { data: profile } = await supabase
     .from("profiles")
     .select("has_ai, request_count, last_request_at, chat_daily_limit")
-    .eq("id", user.id)
+    .eq("id", userId)
     .single();
 
-  if (!profile?.has_ai) {
+  if (!profile || !profile.has_ai) {
     return {
       ok: false,
       status: 403,
@@ -87,7 +95,7 @@ export async function guardChatAccess(
 
   return {
     ok: true,
-    user: { id: user.id },
+    user: { id: userId },
     requestCount,
     dailyLimit,
     remaining: dailyLimit - requestCount,

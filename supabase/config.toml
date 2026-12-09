@@ -417,3 +417,6 @@ enabled = true
 # sull'handshake WebSocket → auth via ?access_token gestita dentro la funzione.
 [functions.live]
 verify_jwt = false
+
+[functions.product-events]
+verify_jwt = false

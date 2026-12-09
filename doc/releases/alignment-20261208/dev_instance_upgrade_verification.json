@@ -1,0 +1,87 @@
+{
+  "status": "verified",
+  "checked_at": "2026-12-08T22:24:49.077383+00:00",
+  "dev_versions": {
+    "postgres": "17.12",
+    "vector": "0.8.2",
+    "vector_default": "0.8.2"
+  },
+  "prod_versions": {
+    "postgres": "17.6",
+    "vector": "0.8.2",
+    "vector_default": "0.8.2"
+  },
+  "data_tables_compared": 59,
+  "data_changes": {},
+  "schema_changes": [],
+  "config_preserved": true,
+  "cron_jobs_preserved": true,
+  "dev_prod_application_schema_identical": true,
+  "dev_prod_pgvector_equal": true,
+  "retrieval_passed": 19,
+  "retrieval_total": 19,
+  "application_schema_sha256": "3fe987c67662b208f4679b512d20868eeeb45650299622dc2bc41f804ae21565",
+  "prod_modified": false,
+  "acl_catalog_normalization": {
+    "effective_permissions_preserved": true,
+    "catalog_representation_changes": [
+      {
+        "object": "learning_private.attempt_questions",
+        "before_acl": "{postgres=arwdDxtm/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=arwdDxtm/postgres}",
+        "owner_verified_against_backup": true
+      },
+      {
+        "object": "learning_private.attempts",
+        "before_acl": "{postgres=arwdDxtm/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=arwdDxtm/postgres}",
+        "owner_verified_against_backup": true
+      },
+      {
+        "object": "learning_private.current_attempt",
+        "before_acl": "{postgres=arwdDxtm/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=arwdDxtm/postgres}",
+        "owner_verified_against_backup": true
+      },
+      {
+        "object": "voice_private.tickets",
+        "before_acl": "{postgres=arwdDxtm/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=arwdDxtm/postgres}",
+        "owner_verified_against_backup": true
+      },
+      {
+        "object": "billing_private",
+        "before_acl": "{postgres=UC/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=UC/postgres}",
+        "owner_verified_against_backup": true
+      },
+      {
+        "object": "onboarding_private",
+        "before_acl": "{postgres=UC/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=UC/postgres}",
+        "owner_verified_against_backup": true
+      },
+      {
+        "object": "product_private",
+        "before_acl": "{postgres=UC/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=UC/postgres}",
+        "owner_verified_against_backup": true
+      },
+      {
+        "object": "voice_private",
+        "before_acl": "{postgres=UC/postgres}",
+        "after_catalog_acl": null,
+        "effective_default_acl": "{postgres=UC/postgres}",
+        "owner_verified_against_backup": true
+      }
+    ],
+    "reason": "pg_upgrade omitted redundant explicit owner-only grants; NULL ACL is the same acldefault for the unchanged owner. Comparison now expands defaults without altering any permissions."
+  }
+}

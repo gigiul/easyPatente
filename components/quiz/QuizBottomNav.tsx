@@ -1,3 +1,4 @@
+import { GuideTarget } from '@/components/Walkthrough';
 import { ThemedText } from '@/components/ThemedText';
 import { useQuizColors } from '@/hooks/useQuizColors';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,13 +16,14 @@ interface NavRightAction {
 }
 
 interface QuizBottomNavProps {
+  guided?: boolean;
   onPrevious: () => void;
   previousDisabled?: boolean;
   counter: string;
   right: NavRightAction;
 }
 
-export function QuizBottomNav({ onPrevious, previousDisabled = false, counter, right }: QuizBottomNavProps) {
+export function QuizBottomNav({ onPrevious, previousDisabled = false, counter, right, guided = false }: QuizBottomNavProps) {
   const { t } = useTranslation();
   const { backgroundColor, iconColor, borderColor } = useQuizColors();
 
@@ -45,6 +47,7 @@ export function QuizBottomNav({ onPrevious, previousDisabled = false, counter, r
 
         <ThemedText style={[styles.questionIndicator, { color: iconColor }]}>{counter}</ThemedText>
 
+        <GuideTarget id={guided ? 'navigation' : undefined}>
         <Pressable
           style={[
             styles.navButton,
@@ -65,6 +68,7 @@ export function QuizBottomNav({ onPrevious, previousDisabled = false, counter, r
             color={right.disabled ? '#9CA3AF' : '#2563EB'}
           />
         </Pressable>
+        </GuideTarget>
       </View>
     </BlurView>
   );

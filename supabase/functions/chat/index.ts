@@ -1,3 +1,4 @@
+import {observe} from '../_shared/observe.ts';
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 import { corsHeaders, json } from "../_shared/cors.ts";
@@ -6,7 +7,7 @@ import { consumeChatRequest, createAdminClient, guardChatAccess } from "../_shar
 import { runLLM } from "../_shared/llm.ts";
 import { buildContext, retrieveChunks } from "../_shared/retrieval.ts";
 
-serve(async (req) => {
+serve(observe('chat', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -143,4 +144,4 @@ Formato della risposta:
     console.error("Error:", error);
     return json({ error: (error as Error)?.message || "Internal error" }, 500);
   }
-});
+}));

@@ -1,0 +1,14 @@
+{
+  "dev": "0.8.2",
+  "prod": "0.8.2",
+  "dev_default_version": "0.8.2",
+  "status": "aligned_after_dev_instance_upgrade",
+  "sql_tests_rolled_back": true,
+  "persisted_extension_changes": true,
+  "new_migration_registered": false,
+  "explanation": "Dev instance upgraded to 17.12.0.002; managed extension update reached 0.8.2. No pinned SQL migration was registered; 28 application migrations remain unchanged.",
+  "source": "https://supabase.com/changelog/extension-version-pinning-ignored",
+  "previous_status": "platform_upgrade_required",
+  "postgres_dev": "17.12",
+  "postgres_prod": "17.6"
+}
