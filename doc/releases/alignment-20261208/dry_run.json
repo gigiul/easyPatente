@@ -1,0 +1,7 @@
+{
+  "rolled_back": true,
+  "schema_differences": {},
+  "access_controls": "pass",
+  "existing_operational_and_content_rows": "unchanged",
+  "sql_sha256": "0810a47b6654df8fc4cc1ba73e74b58f61e193221cc8102d8aa6f1dee32f9e7e"
+}

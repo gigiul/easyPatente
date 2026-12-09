@@ -1,0 +1,176 @@
+{
+  "dev": {
+    "extensions": [
+      {
+        "name": "pg_cron",
+        "version": "1.6.4"
+      },
+      {
+        "name": "pg_net",
+        "version": "0.20.4"
+      },
+      {
+        "name": "vector",
+        "version": "0.8.2"
+      }
+    ],
+    "flags": [
+      {
+        "is_active": true,
+        "name": "chat"
+      },
+      {
+        "is_active": true,
+        "name": "chat_explanation"
+      },
+      {
+        "is_active": false,
+        "name": "device_binding"
+      },
+      {
+        "is_active": true,
+        "name": "explanation"
+      },
+      {
+        "is_active": true,
+        "name": "learning_statistics"
+      },
+      {
+        "is_active": true,
+        "name": "onboarding_v1"
+      },
+      {
+        "is_active": true,
+        "name": "operational_metrics"
+      },
+      {
+        "is_active": false,
+        "name": "premium_checkout"
+      },
+      {
+        "is_active": true,
+        "name": "product_analytics"
+      },
+      {
+        "is_active": true,
+        "name": "voice"
+      }
+    ],
+    "jobs": [
+      {
+        "active": true,
+        "command": "select billing_private.tick()",
+        "name": "billing-reconcile",
+        "schedule": "*/10 * * * *"
+      },
+      {
+        "active": true,
+        "command": "delete from product_private.operations where hour<now()-interval '30 days'",
+        "name": "operation-retention",
+        "schedule": "22 2 * * *"
+      },
+      {
+        "active": true,
+        "command": "select product_private.daily_report()",
+        "name": "product-daily",
+        "schedule": "10 2 * * *"
+      },
+      {
+        "active": true,
+        "command": "select product_private.cleanup()",
+        "name": "product-retention",
+        "schedule": "17 2 * * *"
+      }
+    ],
+    "vault_available": true
+  },
+  "prod": {
+    "extensions": [
+      {
+        "name": "pg_cron",
+        "version": "1.6.4"
+      },
+      {
+        "name": "pg_net",
+        "version": "0.20.4"
+      },
+      {
+        "name": "vector",
+        "version": "0.8.2"
+      }
+    ],
+    "flags": [
+      {
+        "is_active": true,
+        "name": "chat"
+      },
+      {
+        "is_active": true,
+        "name": "chat_explanation"
+      },
+      {
+        "is_active": false,
+        "name": "device_binding"
+      },
+      {
+        "is_active": true,
+        "name": "explanation"
+      },
+      {
+        "is_active": true,
+        "name": "learning_statistics"
+      },
+      {
+        "is_active": true,
+        "name": "onboarding_v1"
+      },
+      {
+        "is_active": true,
+        "name": "operational_metrics"
+      },
+      {
+        "is_active": false,
+        "name": "premium_checkout"
+      },
+      {
+        "is_active": true,
+        "name": "product_analytics"
+      },
+      {
+        "is_active": true,
+        "name": "voice"
+      }
+    ],
+    "jobs": [
+      {
+        "active": true,
+        "command": "select billing_private.tick()",
+        "name": "billing-reconcile",
+        "schedule": "*/10 * * * *"
+      },
+      {
+        "active": true,
+        "command": "delete from product_private.operations where hour<now()-interval '30 days'",
+        "name": "operation-retention",
+        "schedule": "22 2 * * *"
+      },
+      {
+        "active": true,
+        "command": "select product_private.daily_report()",
+        "name": "product-daily",
+        "schedule": "10 2 * * *"
+      },
+      {
+        "active": true,
+        "command": "select product_private.cleanup()",
+        "name": "product-retention",
+        "schedule": "17 2 * * *"
+      }
+    ],
+    "vault_available": true
+  },
+  "feature_flags_equal": true,
+  "cron_jobs_equal": true,
+  "extension_versions_equal": true,
+  "premium_checkout_enabled": false
+}

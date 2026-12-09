@@ -1,0 +1,7 @@
+{
+  "manual_entitlements_preserved_for_all_prod_profiles": true,
+  "voice_ticket_single_use": "pass",
+  "ordinary_account_dashboard_denied": "pass",
+  "ordinary_account_admin_device_reset_denied": "pass",
+  "test_writes_rolled_back": true
+}

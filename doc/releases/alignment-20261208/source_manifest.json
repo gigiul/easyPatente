@@ -1,0 +1,99 @@
+{
+  "sources": [
+    {
+      "file": "20261203225645_product_telemetry.sql",
+      "version": "20261203225645",
+      "sha256": "609cd25d4ec6f9b71948f98c17c3b9ce40df0e23487c3281369a4ca0966c2230"
+    },
+    {
+      "file": "20261203230136_guided_onboarding.sql",
+      "version": "20261203230136",
+      "sha256": "35a03d528f42bf24adda4d170656e555c6316c09cb10601db2fd3f707038fd8d"
+    },
+    {
+      "file": "20261203230321_premium_billing.sql",
+      "version": "20261203230321",
+      "sha256": "395dfbc68da9a39b738785b3be33d17869d8ce5259b1a61431b3d5f355135de9"
+    },
+    {
+      "file": "20261204123849_product_consent_preferences.sql",
+      "version": "20261204123849",
+      "sha256": "38eb36162c08c72849de4c41161225527cc64ba624faee64f3b37886964508b4"
+    },
+    {
+      "file": "20261204125156_product_operation_latency.sql",
+      "version": "20261204125156",
+      "sha256": "3858a91ac43a2e85506080afb33f33de971f1b5d20e9dea5c14e1831d315ce26"
+    },
+    {
+      "file": "20261204233352_landing_engagement.sql",
+      "version": "20261204233352",
+      "sha256": "7bcc052cb5b0719a83d8d9edb1b3d455f5e41921a9f0a3dca20ec6b338939140"
+    },
+    {
+      "file": "20261207093921_secure_device_reset_and_voice_tickets.sql",
+      "version": "20261207093921",
+      "sha256": "4934665b2bc0dead7b81766ec63eeb418316d5213de50f4e6896d04ee0dd4a89"
+    },
+    {
+      "file": "20261207151536_onboarding_language_choice.sql",
+      "version": "20261207151536",
+      "sha256": "525dcce4388cf15b313356927c2ac650576fab46f7ffbc94d8e0e8cf3fa5bea6"
+    },
+    {
+      "file": "20261208084953_content_acquisition_metrics.sql",
+      "version": "20261208084953",
+      "sha256": "b49d61647cf10a9764b98e6403dfd2f0b4c6dc692be907bfa0e977183293b668"
+    },
+    {
+      "file": "20261208090313_content_cohort_history_window.sql",
+      "version": "20261208090313",
+      "sha256": "c7288ac131b60dae658a5456587b12adad2494eb5c69a0e2b1e2563a68c1d091"
+    }
+  ],
+  "transaction_sha256": "e68f35732ba00882367d402f065eff866b4a568db563e5be13a996c7bf9cfaa5",
+  "dev_flags": [
+    {
+      "is_active": true,
+      "name": "chat"
+    },
+    {
+      "is_active": true,
+      "name": "chat_explanation"
+    },
+    {
+      "is_active": false,
+      "name": "device_binding"
+    },
+    {
+      "is_active": true,
+      "name": "explanation"
+    },
+    {
+      "is_active": true,
+      "name": "learning_statistics"
+    },
+    {
+      "is_active": true,
+      "name": "onboarding_v1"
+    },
+    {
+      "is_active": true,
+      "name": "operational_metrics"
+    },
+    {
+      "is_active": false,
+      "name": "premium_checkout"
+    },
+    {
+      "is_active": true,
+      "name": "product_analytics"
+    },
+    {
+      "is_active": true,
+      "name": "voice"
+    }
+  ],
+  "backup_directory": "/Users/luigidalleaste/Documents/luigi/sw/patente/_local_backups/alignment-20261208",
+  "private_backups_versioned": false
+}
