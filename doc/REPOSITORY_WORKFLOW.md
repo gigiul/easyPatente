@@ -41,6 +41,12 @@ finestra di fermo concordata.
 
 `doc/plans/NETWORK_OBFUSCATION.md` rimane locale e fuori da questi commit.
 
+## Chiusura dei worktree di allineamento · 9 dicembre 2026
+
+`codex/align-dev-prod` e il worktree `easyPatente-alignment-20261208` servivano a isolare la preparazione e la verifica SQL. La migrazione RAG dei 22 chunk e le evidenze operative sono versionate nel commit `94a57af`, integrato in development prima del rilascio SEO. Dopo che i commit sono raggiungibili dai branch stabili e sono su origin, questi worktree non sono necessari: archiviare soltanto eventuali copie locali duplicate e rimuoverli con i controlli normali di Git, senza forzare l’eliminazione di lavoro non integrato.
+
+Il corpus e gli strumenti RAG corrispondenti sono versionati in easyPatenteRagPipeline, PR #2 (`0717d9c` su main). Gli strumenti usano il checkout canonico di easyPatente per default e possono selezionare un altro checkout tramite `EASYPATENTE_APP_REPO`: non dipendono più da un worktree temporaneo.
+
 
 ## Premium Stripe in sviluppo
 
