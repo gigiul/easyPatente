@@ -1,0 +1,496 @@
+[
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/choose-route/001",
+        "similarity": 0.738048496711613
+      },
+      {
+        "chunk_id": "v1/procedure/book-theory/001",
+        "similarity": 0.729915933017985
+      },
+      {
+        "chunk_id": "v1/procedure/practice-vehicle/001",
+        "similarity": 0.681632973953136
+      },
+      {
+        "chunk_id": "v1/procedure/private-practice/001",
+        "similarity": 0.667809426580175
+      },
+      {
+        "chunk_id": "v1/procedure/documents/001",
+        "similarity": 0.639120936393756
+      }
+    ],
+    "id": "private_theory",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/documents/001",
+        "similarity": 0.760025182967672
+      },
+      {
+        "chunk_id": "v1/procedure/choose-route/001",
+        "similarity": 0.690828898822415
+      },
+      {
+        "chunk_id": "v1/procedure/book-theory/001",
+        "similarity": 0.68404201925427
+      },
+      {
+        "chunk_id": "v1/procedure/foreign-residence/001",
+        "similarity": 0.67032470349368
+      },
+      {
+        "chunk_id": "v1/procedure/practice-vehicle/001",
+        "similarity": 0.657776474157855
+      }
+    ],
+    "id": "documents",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/fees/001",
+        "similarity": 0.770922014497715
+      },
+      {
+        "chunk_id": "v1/procedure/choose-route/001",
+        "similarity": 0.575800911938982
+      },
+      {
+        "chunk_id": "v1/procedure/mandatory-hours/001",
+        "similarity": 0.566948737683968
+      },
+      {
+        "chunk_id": "v1/procedure/theory-deadlines/001",
+        "similarity": 0.565818156849257
+      },
+      {
+        "chunk_id": "v1/procedure/practice-vehicle/001",
+        "similarity": 0.56440505001515
+      }
+    ],
+    "id": "fees",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/theory-deadlines/001",
+        "similarity": 0.696587842499486
+      },
+      {
+        "chunk_id": "v1/study/method/001",
+        "similarity": 0.627049364271723
+      },
+      {
+        "chunk_id": "v1/procedure/practice-deadlines/001",
+        "similarity": 0.622811969174025
+      },
+      {
+        "chunk_id": "v1/procedure/mandatory-hours/001",
+        "similarity": 0.621693171363663
+      },
+      {
+        "chunk_id": "v1/procedure/theory-format/001",
+        "similarity": 0.619939483400554
+      }
+    ],
+    "id": "theory_limits",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/foreign-residence/001",
+        "similarity": 0.474610374134472
+      },
+      {
+        "chunk_id": "v1/procedure/theory-format/001",
+        "similarity": 0.471470029862522
+      },
+      {
+        "chunk_id": "v1/study/sufficient-condition/001",
+        "similarity": 0.444177303065223
+      },
+      {
+        "chunk_id": "v1/study/method/001",
+        "similarity": 0.41990587592686
+      },
+      {
+        "chunk_id": "v1/study/advice-obligation/001",
+        "similarity": 0.418012802719308
+      }
+    ],
+    "id": "exam_spanish",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/theory-format/001",
+        "similarity": 0.615998648643575
+      },
+      {
+        "chunk_id": "v1/study/method/001",
+        "similarity": 0.600594484770628
+      },
+      {
+        "chunk_id": "v1/procedure/theory-deadlines/001",
+        "similarity": 0.532344547966449
+      },
+      {
+        "chunk_id": "v1/study/subject-and-qualifiers/001",
+        "similarity": 0.529243437692915
+      },
+      {
+        "chunk_id": "v1/procedure/mandatory-hours/001",
+        "similarity": 0.518650560459462
+      }
+    ],
+    "id": "dsa",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/mandatory-hours/001",
+        "similarity": 0.600996905654395
+      },
+      {
+        "chunk_id": "v1/procedure/private-practice/001",
+        "similarity": 0.43478484257415
+      },
+      {
+        "chunk_id": "v1/procedure/book-theory/001",
+        "similarity": 0.422961715305107
+      },
+      {
+        "chunk_id": "v1/cap-24/sez-01/001",
+        "similarity": 0.411455768005387
+      },
+      {
+        "chunk_id": "v1/procedure/choose-route/001",
+        "similarity": 0.407978284121216
+      }
+    ],
+    "id": "hours_2026",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/practice-vehicle/001",
+        "similarity": 0.653282046318054
+      },
+      {
+        "chunk_id": "v1/procedure/private-practice/001",
+        "similarity": 0.585951054933605
+      },
+      {
+        "chunk_id": "v1/procedure/mandatory-hours/001",
+        "similarity": 0.536109089851379
+      },
+      {
+        "chunk_id": "v1/procedure/choose-route/001",
+        "similarity": 0.527380582406455
+      },
+      {
+        "chunk_id": "v1/procedure/practice-phases/001",
+        "similarity": 0.527104647583047
+      }
+    ],
+    "id": "private_car",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/practice-deadlines/001",
+        "similarity": 0.705850383813691
+      },
+      {
+        "chunk_id": "v1/procedure/mandatory-hours/001",
+        "similarity": 0.575682640075684
+      },
+      {
+        "chunk_id": "v1/procedure/private-practice/001",
+        "similarity": 0.524898140138499
+      },
+      {
+        "chunk_id": "v1/procedure/theory-deadlines/001",
+        "similarity": 0.524856925010681
+      },
+      {
+        "chunk_id": "v1/procedure/practice-phases/001",
+        "similarity": 0.490236430778292
+      }
+    ],
+    "id": "pink_sheet",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/study/absolute-words/001",
+        "similarity": 0.612586259841919
+      },
+      {
+        "chunk_id": "v1/study/sufficient-condition/001",
+        "similarity": 0.572633028030396
+      },
+      {
+        "chunk_id": "v1/study/advice-obligation/001",
+        "similarity": 0.554724752902985
+      },
+      {
+        "chunk_id": "v1/study/subject-and-qualifiers/001",
+        "similarity": 0.549159646034241
+      },
+      {
+        "chunk_id": "v1/study/conditions/001",
+        "similarity": 0.547024011611938
+      }
+    ],
+    "id": "keywords",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/study/advice-obligation/001",
+        "similarity": 0.684069275856018
+      },
+      {
+        "chunk_id": "v1/study/absolute-words/001",
+        "similarity": 0.608786225318909
+      },
+      {
+        "chunk_id": "v1/study/mnemonics/001",
+        "similarity": 0.600638270378113
+      },
+      {
+        "chunk_id": "v1/study/conditions/001",
+        "similarity": 0.556428551673889
+      },
+      {
+        "chunk_id": "v1/study/sufficient-condition/001",
+        "similarity": 0.555945098400116
+      }
+    ],
+    "id": "advice",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/study/mnemonics/001",
+        "similarity": 0.601899647599481
+      },
+      {
+        "chunk_id": "v1/study/absolute-words/001",
+        "similarity": 0.497771710290212
+      },
+      {
+        "chunk_id": "v1/study/subject-and-qualifiers/001",
+        "similarity": 0.488172114600414
+      },
+      {
+        "chunk_id": "v1/study/method/001",
+        "similarity": 0.487065971668604
+      },
+      {
+        "chunk_id": "v1/study/sufficient-condition/001",
+        "similarity": 0.471853019484698
+      }
+    ],
+    "id": "mnemonic",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/study/intersections/001",
+        "similarity": 0.548808000804188
+      },
+      {
+        "chunk_id": "v1/study/method/001",
+        "similarity": 0.512516261639153
+      },
+      {
+        "chunk_id": "v1/study/sign-verbs/001",
+        "similarity": 0.505105347354177
+      },
+      {
+        "chunk_id": "v1/study/sufficient-condition/001",
+        "similarity": 0.471843418102675
+      },
+      {
+        "chunk_id": "v1/study/mnemonics/001",
+        "similarity": 0.450085574398708
+      }
+    ],
+    "id": "missing_picture",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/study/sufficient-condition/001",
+        "similarity": 0.512709782663864
+      },
+      {
+        "chunk_id": "v1/cap-13/sez-05/001",
+        "similarity": 0.51182122704703
+      },
+      {
+        "chunk_id": "v1/cap-15/sez-07/001",
+        "similarity": 0.495929792402088
+      },
+      {
+        "chunk_id": "v1/cap-15/sez-01/001",
+        "similarity": 0.486794634472846
+      },
+      {
+        "chunk_id": "v1/cap-15/sez-08/001",
+        "similarity": 0.467470628095029
+      }
+    ],
+    "id": "sufficient",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/study/sign-verbs/001",
+        "similarity": 0.684761803434004
+      },
+      {
+        "chunk_id": "v1/study/tram/001",
+        "similarity": 0.590614455658628
+      },
+      {
+        "chunk_id": "v1/cap-11/sez-18/001",
+        "similarity": 0.589057648834131
+      },
+      {
+        "chunk_id": "v1/cap-11/sez-18/002",
+        "similarity": 0.587226937678691
+      },
+      {
+        "chunk_id": "v1/study/intersections/001",
+        "similarity": 0.579389231782831
+      }
+    ],
+    "id": "sign_verbs",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/procedure/foreign-residence/001",
+        "similarity": 0.748351074804337
+      },
+      {
+        "chunk_id": "v1/cap-23/sez-05/001",
+        "similarity": 0.580579561573878
+      },
+      {
+        "chunk_id": "v1/procedure/theory-deadlines/001",
+        "similarity": 0.556582238877879
+      },
+      {
+        "chunk_id": "v1/procedure/choose-route/001",
+        "similarity": 0.554527302766926
+      },
+      {
+        "chunk_id": "v1/cap-23/sez-16/001",
+        "similarity": 0.545970878725492
+      }
+    ],
+    "id": "foreign",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/cap-16/sez-02/001",
+        "similarity": 0.626265719683852
+      },
+      {
+        "chunk_id": "v1/cap-04/sez-38/001",
+        "similarity": 0.62218204868925
+      },
+      {
+        "chunk_id": "v1/cap-03/sez-04/001",
+        "similarity": 0.621917404050673
+      },
+      {
+        "chunk_id": "v1/cap-11/sez-19/001",
+        "similarity": 0.616367175146005
+      },
+      {
+        "chunk_id": "v1/cap-16/sez-10/001",
+        "similarity": 0.596096348297161
+      }
+    ],
+    "id": "regression_stop",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/cap-12/sez-06/001",
+        "similarity": 0.775328540066735
+      },
+      {
+        "chunk_id": "v1/cap-04/sez-09/001",
+        "similarity": 0.651666183819359
+      },
+      {
+        "chunk_id": "v1/cap-12/sez-01/001",
+        "similarity": 0.622918587240025
+      },
+      {
+        "chunk_id": "v1/cap-12/sez-02/001",
+        "similarity": 0.574646847684588
+      },
+      {
+        "chunk_id": "v1/cap-15/sez-03/001",
+        "similarity": 0.5693727218357
+      }
+    ],
+    "id": "regression_distance",
+    "passed": true
+  },
+  {
+    "hits": [
+      {
+        "chunk_id": "v1/cap-12/sez-10/001",
+        "similarity": 0.717251305334387
+      },
+      {
+        "chunk_id": "v1/cap-12/sez-11/001",
+        "similarity": 0.660258471392853
+      },
+      {
+        "chunk_id": "v1/cap-12/sez-08/001",
+        "similarity": 0.645995636165012
+      },
+      {
+        "chunk_id": "v1/cap-12/sez-09/001",
+        "similarity": 0.630217649353602
+      },
+      {
+        "chunk_id": "v1/cap-12/sez-04/001",
+        "similarity": 0.615992706537467
+      }
+    ],
+    "id": "regression_rain",
+    "passed": true
+  }
+]

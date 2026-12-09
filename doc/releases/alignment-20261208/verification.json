@@ -1,0 +1,11 @@
+{
+  "checked_at": "2026-12-08T22:27:30.022881+00:00",
+  "schema_differences": {},
+  "migration_history_identical": true,
+  "migration_count_dev": 28,
+  "migration_count_prod": 28,
+  "dev_schema_sha256": "3fe987c67662b208f4679b512d20868eeeb45650299622dc2bc41f804ae21565",
+  "prod_schema_sha256": "3fe987c67662b208f4679b512d20868eeeb45650299622dc2bc41f804ae21565",
+  "scope": "Application SQL schemas, functions, grants, RLS, triggers, indexes and migration versions; operational records remain environment-specific",
+  "acl_comparison": "NULL owner-only table/schema ACLs expand through acldefault; equivalent implicit and explicit owner grants compare equally"
+}

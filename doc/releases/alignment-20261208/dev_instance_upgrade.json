@@ -1,0 +1,27 @@
+{
+  "status": "completed_and_verified",
+  "target_project": "mvkxafzywzuohnbqjqmo",
+  "postgres_before": "17.6.1.166",
+  "postgres_target": "17.12.0.002",
+  "backup": {
+    "format": "pg_dump_custom",
+    "pg_dump_version": "18.3",
+    "archive_bytes": 6984501,
+    "sha256": "86142a9a2238620707079e66b65c449e3055e298709375330477bf53fbbcbe40",
+    "archive_decode_verified": true,
+    "auth_application_storage_metadata_and_migrations_present": true,
+    "storage_file_bytes": "unchanged by database upgrade; mirrored and checked against Prod in previous release"
+  },
+  "backup_directory": "/Users/luigidalleaste/Documents/luigi/sw/patente/_local_backups/dev-instance-upgrade-20261208",
+  "prepared_at": "2026-12-08T22:11:24.023540+00:00",
+  "prod_modified": false,
+  "requested_at": "2026-12-08T22:13:23.432838+00:00",
+  "tracking_id": "ad8200b5-6e1c-4158-a1b5-8eea1bad4222",
+  "ui_stage": "Preparing new server",
+  "verified_at": "2026-12-08T22:24:49.077383+00:00",
+  "postgres_after": "17.12.0.002",
+  "pgvector_after": "0.8.2",
+  "retrieval_passed": 19,
+  "data_tables_preserved": 59,
+  "schema_preserved": true
+}
