@@ -58,7 +58,7 @@ export function generate(
 ) {
   if (production && !editorialApproved)
     throw Error(
-      "Production SEO release requires SEO_EDITORIAL_APPROVED=true after editorial/native-language approval.",
+      "Production SEO release requires SEO_EDITORIAL_APPROVED=true after the owner's publication approval.",
     );
   fs.mkdirSync(path.join(dir, "seo"), { recursive: true });
   const indexable = production ? pages : [];

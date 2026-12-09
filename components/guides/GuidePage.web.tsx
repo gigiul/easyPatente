@@ -166,8 +166,8 @@ function Article({
           <p>
             {Constants.expoConfig?.extra?.editorialApproved
               ? language === "it"
-                ? "Responsabilità editoriale: quizPatente. Fonti e revisione del contenuto approvate per la pubblicazione."
-                : "Responsabilidad editorial: quizPatente. Fuentes y revisión del contenido aprobadas para publicación."
+                ? "Responsabilità editoriale: quizPatente. Fonti e riferimenti sono indicati sopra."
+                : "Responsabilidad editorial: quizPatente. Las fuentes y referencias se indican arriba."
               : t.editor}
           </p>
         </section>

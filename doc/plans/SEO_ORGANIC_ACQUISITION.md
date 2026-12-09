@@ -1,7 +1,7 @@
 # SEO e acquisizione editoriale · quizPatente
 
 Branch: `codex/seo-organic-acquisition`, da `development` (`bf0f864`).
-Stato all’8 dicembre 2026: implementazione e backend Dev pronti; nessun rilascio Prod. Le otto guide sono bozze da approvare, comprese le traduzioni da revisionare con un madrelingua spagnolo. Non attribuire una revisione a persone che non l’hanno effettuata.
+Stato al 9 dicembre 2026: il gestore ha autorizzato l’integrazione in development e main e la pubblicazione SEO. Le migrazioni sono già applicate in entrambi gli ambienti. La configurazione Production di Vercel contiene SEO_EDITORIAL_APPROVED=true per questa autorizzazione di pubblicazione; non certifica una revisione madrelingua e non attribuisce crediti di revisione non effettuata. Il rilascio comprende verifica del collector product-events, dei file pubblici e dell’ambiente Supabase usato dalla build.
 
 ## URL e registro
 
@@ -19,7 +19,7 @@ Stato all’8 dicembre 2026: implementazione e backend Dev pronti; nessun rilasc
 
 `vercel.json` è generato con `node scripts/seo-export.mjs --config`: redirect permanenti delle copie pubbliche sull’host linguistico sbagliato e rewrite sitemap/robots. I percorsi privati non vengono spostati. I redirect conservano le query secondo le regole Vercel; verificarlo nel deploy con una campagna sintetica. Le preview non vengono reindirizzate in Prod. Il dominio italiano apex → www rimane una configurazione del dominio Vercel già presente.
 
-`npm run seo:export` usa `scripts/vercel-build.mjs`: ambiente Dev per preview/local, Prod solo per VERCEL_ENV=production. Il progetto Supabase viene verificato prima dell’export per evitare build collegate all’ambiente sbagliato. La build Prod si arresta senza `SEO_EDITORIAL_APPROVED=true`: impostarlo esclusivamente dopo approvazione editoriale e madrelingua, non per aggirare un errore CI. Non promuovere l’intero development in main per pubblicare questo intervento.
+`npm run seo:export` usa `scripts/vercel-build.mjs`: ambiente Dev per preview/local, Prod solo per VERCEL_ENV=production. Il progetto Supabase viene verificato prima dell’export per evitare build collegate all’ambiente sbagliato. La build Prod si arresta senza `SEO_EDITORIAL_APPROVED=true`: il flag registra l’approvazione del gestore alla pubblicazione e non attesta qualifiche di un revisore. L’utente ha autorizzato esplicitamente il passaggio development → main il 9 dicembre; Stripe resta nel suo branch separato e il checkout disabilitato.
 
 ## Eventi, consenso e attribuzione
 
