@@ -63,6 +63,8 @@ for (const p of pages) {
 }
 assert.throws(() => generate(root, { production: true }), /approval/);
 generate(root, { production: true, editorialApproved: true });
+for (const filename of ["robots.txt", "sitemap.xml"])
+  assert.ok(!fs.existsSync(path.join(root, filename)), "Production root file must not shadow host rewrite: " + filename);
 for (const lang of Object.keys(hosts)) {
   const xml = fs.readFileSync(
     path.join(root, `seo/sitemap-${lang}.xml`),
@@ -88,12 +90,18 @@ assert.ok(
     .includes("noindex,follow"),
 );
 generate(root, { production: false });
+assert.ok(fs.existsSync(path.join(root, "robots.txt")), "Preview robots fallback");
+assert.ok(fs.existsSync(path.join(root, "sitemap.xml")), "Preview sitemap fallback");
 assert.ok(
   !fs
     .readFileSync(path.join(root, "seo/sitemap-it.xml"), "utf8")
     .includes("<loc>"),
 );
 const routes = config();
+// Reusing an output directory must also remove stale preview fallbacks.
+generate(root, { production: true, editorialApproved: true });
+for (const filename of ["robots.txt", "sitemap.xml"])
+  assert.ok(!fs.existsSync(path.join(root, filename)), "Remove stale preview fallback: " + filename);
 for (const host of Object.values(hosts)) {
   const hostname = new URL(host).hostname;
   for (const p of pages) {

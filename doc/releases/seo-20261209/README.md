@@ -17,6 +17,8 @@ In Vercel sono configurati per Production `SEO_EDITORIAL_APPROVED=true`, `EXPO_P
 
 ## Controllo dopo il deploy
 
+La prima verifica HTTP ha rilevato che i file radice di fallback precedevano le riscritture Vercel: le sitemap specifiche per host contenevano gli URL corretti, mentre `/sitemap.xml` serviva il fallback vuoto. L’export Production ora elimina i due fallback radice, conservati soltanto nelle preview. Il test copre anche il riuso della directory di output da preview a Production.
+
 Attendere il deploy Vercel del commit main e verificare HTTP 200, canonical e contenuto iniziale di tutte le pagine del registro `content/public-pages.json`. Verificare robots e sitemap sui tre host (5 URL IT, 5 ES, 1 BN), assenza di noindex sulle pagine pubbliche Production e sua presenza sulle route applicative. Gli host Dev devono mantenere noindex.
 
 Le prove e i backup delle funzioni sono fuori Git in `../_local_backups/web-release-20261209/`. I dati operativi, gli amministratori, i consensi e le credenziali rimangono specifici dell’ambiente. Dev e Prod usano pgvector 0.8.2; le versioni della piattaforma Postgres restano rispettivamente 17.12 e 17.6.

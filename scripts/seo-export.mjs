@@ -80,15 +80,20 @@ export function generate(
       `User-agent: *\nAllow: /\n${production ? `Sitemap: ${host}/sitemap.xml` : "# Non-production: noindex in HTML and response headers; no public sitemap advertised."}\n`,
     );
   }
-  // Local/preview fallback. Canonical hosts are routed to their own sitemap.
-  fs.writeFileSync(
-    path.join(dir, "robots.txt"),
-    "User-agent: *\nAllow: /\n# Indexing is controlled by noindex on non-production HTML and headers.\n",
-  );
-  fs.writeFileSync(
-    path.join(dir, "sitemap.xml"),
-    '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>',
-  );
+  // Vercel serves existing files before its rewrites. A root fallback in the
+  // production artifact would shadow all three host-specific SEO responses.
+  for (const file of ["robots.txt", "sitemap.xml"])
+    fs.rmSync(path.join(dir, file), { force: true });
+  if (!production) {
+    fs.writeFileSync(
+      path.join(dir, "robots.txt"),
+      "User-agent: *\nAllow: /\n# Indexing is controlled by noindex on non-production HTML and headers.\n",
+    );
+    fs.writeFileSync(
+      path.join(dir, "sitemap.xml"),
+      '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>',
+    );
+  }
   const walk = (d) =>
     fs
       .readdirSync(d, { withFileTypes: true })
